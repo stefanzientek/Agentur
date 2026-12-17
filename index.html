@@ -73,6 +73,18 @@
   header .sub{margin-top:3px}
   .person{display:flex;gap:12px;align-items:center;margin-bottom:6px}
   .person img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+
+  .warn{border-radius:var(--r);padding:12px 14px;margin-bottom:12px;border:1px solid var(--line);background:#fff}
+  .warn.lv1{background:#fff8e1;border-color:#f2c94c}.warn.lv2{background:#ffe9d6;border-color:#f2994a}.warn.lv3{background:#fde2e1;border-color:#eb5757}
+  .warn .h{font-weight:700}.warn small{color:var(--muted)}
+  .linkbtn{background:none;border:0;color:var(--brand2);font-weight:600;padding:6px 0;font-size:14px}
+  .wiz .st{display:none}.wiz .st.on{display:block}
+  .prog{display:flex;gap:4px;margin-bottom:12px}.prog i{flex:1;height:5px;border-radius:3px;background:#d6e4ea}.prog i.on{background:var(--bad)}
+  .thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+  .shot{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .shot label{margin:0;font-weight:600;color:var(--brand2);cursor:pointer}
+  .shot input{display:none}
+  .stars{font-size:22px;letter-spacing:2px;color:#f2b01e}
 </style>
 </head>
 <body>
@@ -87,6 +99,7 @@
 
 <!-- START -->
 <section class="view on" id="v-start">
+  <div id="wBox"></div>
   <div class="tiles">
     <button class="tile big" onclick="go('schaden')"><span class="i">🚨</span>Schaden melden – was jetzt?</button>
     <button class="tile" onclick="go('vorsorge')"><span class="i">📊</span>Vorsorge-Rechner</button>
@@ -101,6 +114,13 @@
     <a class="btn" id="sCall">Anrufen</a>
     <a class="btn wa" id="sWa">WhatsApp schreiben</a>
   </div>
+  <div class="card" id="gCard">
+    <div class="stars">★★★★★</div>
+    <h3>Zufrieden mit uns?</h3>
+    <p class="muted">Ihre Meinung hilft anderen bei der Suche nach einem guten Berater.</p>
+    <a class="btn alt" id="gBtn" target="_blank" rel="noopener">Bei Google bewerten</a>
+    <a class="btn alt" id="shareBtn" href="#">App an Freunde weiterempfehlen</a>
+  </div>
 </section>
 
 <!-- SCHADEN -->
@@ -110,6 +130,41 @@
     <b>Bei Verletzten oder Gefahr: zuerst 112 anrufen.</b><br>
     <span class="muted">Polizei: 110</span>
     <div class="row"><a class="btn" style="background:var(--bad)" href="tel:112">112</a><a class="btn alt" href="tel:110">110</a></div>
+  </div>
+  <button class="btn" style="background:var(--bad);font-size:17px;margin:0 0 12px" onclick="uaStart()">🚗💥 Unfall-Assistent starten</button>
+  <div class="card wiz" id="ua" style="display:none">
+    <div class="prog" id="uaProg"><i></i><i></i><i></i><i></i></div>
+    <div class="st" data-n="0">
+      <h3>1. Sicherheit zuerst</h3>
+      <ol class="steps"><li>Warnblinker an, Warnweste an.</li><li>Unfallstelle mit Warndreieck sichern.</li><li>Gibt es Verletzte? Dann sofort 112.</li></ol>
+      <a class="btn" style="background:var(--bad)" href="tel:112">112 anrufen</a>
+      <button class="btn alt" onclick="uaGo(1)">Alles sicher – weiter</button>
+    </div>
+    <div class="st" data-n="1">
+      <h3>2. Wo ist es passiert?</h3>
+      <p class="muted">Ihr Standort wird nur für die Meldung an uns verwendet und nirgends gespeichert.</p>
+      <div class="result" id="uaPos">Standort wird ermittelt …</div>
+      <button class="btn alt" onclick="uaLocate()">Standort erneut ermitteln</button>
+      <button class="btn" onclick="uaGo(2)">Weiter</button>
+    </div>
+    <div class="st" data-n="2">
+      <h3>3. Fotos machen</h3>
+      <p class="muted">Tippen Sie auf „Foto“, die Kamera öffnet sich.</p>
+      <div id="uaShots"></div>
+      <div class="thumbs" id="uaThumbs"></div>
+      <button class="btn" onclick="uaGo(3)">Weiter</button>
+    </div>
+    <div class="st" data-n="3">
+      <h3>4. Daten des Unfallgegners</h3>
+      <label>Kennzeichen</label><input id="uaKz" autocomplete="off">
+      <label>Name des Fahrers</label><input id="uaName" autocomplete="off">
+      <label>Versicherung des Gegners</label><input id="uaVers" autocomplete="off">
+      <label>Zeugen (Name, Telefon)</label><input id="uaZeug" autocomplete="off">
+      <label>Was ist passiert? (kurz)</label><input id="uaWas" autocomplete="off">
+      <p class="note">Bitte keine Schuld anerkennen und nichts unterschreiben, was Sie nicht verstehen.</p>
+      <button class="btn wa" onclick="uaSend()">An die Agentur senden</button>
+      <p class="note">Die Daten bleiben auf Ihrem Handy, bis Sie auf „Senden“ tippen. Dann wählen Sie selbst, an wen sie gehen.</p>
+    </div>
   </div>
   <div class="seg" id="segS">
     <button class="on" data-s="kfz">🚗 Unfall</button>
@@ -292,7 +347,9 @@ const AGENTUR = {
   whatsapp: "4915256503942",             // nur Ziffern, ohne + und Leerzeichen
   email:    "zientek@provinzial.de",
   adresse:  "Am Hellweg 8b, 33014 Bad Driburg",
-  zeiten: [["Mo & Mi","8:30–12:30 & 13:30–17 Uhr"],["Di & Do","8:30–12:30 & 13:30–18 Uhr"],["Fr","8:30–14 Uhr"]],  impressum:"Impressum & Datenschutz: bitte eintragen bzw. verlinken."
+  zeiten: [["Mo & Mi","8:30–12:30 & 13:30–17 Uhr"],["Di & Do","8:30–12:30 & 13:30–18 Uhr"],["Fr","8:30–14 Uhr"]],  impressum:"Impressum & Datenschutz: bitte eintragen bzw. verlinken.",
+  google:   "",                         // Google-Bewertungslink hier eintragen (leer = Knopf ausgeblendet)
+  lat: 51.7333, lon: 9.0167             // Büro-Standort für Unwetterwarnungen
 };
 
 /* =========================================================
@@ -630,6 +687,79 @@ const hSend=document.createElement("a"); hSend.className="btn wa"; hSend.textCon
 document.querySelector("#v-sach > p.note").before(hSend);
 hSend.onclick=e=>{e.preventDefault(); location.href=wa("Hallo, ich habe den Haus & Auto-Check ausprobiert und würde gern darüber sprechen.\n"+sumH);};
 calcH();
+
+/* ---------- Unwetterwarnungen (DWD über Bright Sky) ---------- */
+const DWD_APP="https://play.google.com/store/apps/details?id=de.dwd.warnapp";
+function wRender(alerts,ort,eigen){
+  const lv={minor:1,moderate:2,severe:3,extreme:3};
+  const box=$("wBox");
+  const btn=`<button class="linkbtn" onclick="wLocate()">📍 Für meinen Standort prüfen</button> · <a class="linkbtn" href="${DWD_APP}" target="_blank" rel="noopener">WarnWetter-App</a>`;
+  if(!alerts.length){ box.innerHTML=`<div class="warn"><span class="h">☀️ Keine Unwetterwarnung</span><br><small>für ${ort} · Quelle: Deutscher Wetterdienst</small><br>${btn}</div>`; return; }
+  const a=alerts.slice().sort((x,y)=>(lv[y.severity]||0)-(lv[x.severity]||0))[0];
+  const bis=a.expires?new Date(a.expires).toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"}):"";
+  box.innerHTML=`<div class="warn lv${lv[a.severity]||1}"><span class="h">⚠️ ${a.headline_de||a.event_de}</span><br>
+    <small>${ort}${bis?" · bis "+bis+" Uhr":""}${alerts.length>1?" · "+alerts.length+" Warnungen":""} · Quelle: Deutscher Wetterdienst</small>
+    ${a.instruction_de?`<details><summary>Was jetzt tun?</summary><p class="note">${a.instruction_de}</p></details>`:""}<br>${btn}</div>`;
+}
+function wLoad(lat,lon,eigen){
+  fetch(`https://api.brightsky.dev/alerts?lat=${lat}&lon=${lon}&tz=Europe/Berlin`).then(r=>r.json()).then(d=>{
+    const ort=(d.location&&d.location.name_short)||(eigen?"Ihren Standort":"unsere Region");
+    wRender(d.alerts||[],ort,eigen);
+  }).catch(()=>{$("wBox").innerHTML="";});
+}
+function wLocate(){
+  if(!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(p=>wLoad(p.coords.latitude.toFixed(3),p.coords.longitude.toFixed(3),true),()=>{},{timeout:10000});
+}
+wLoad(AGENTUR.lat,AGENTUR.lon,false);
+
+/* ---------- Google & Weiterempfehlen ---------- */
+if(AGENTUR.google){ $("gBtn").href=AGENTUR.google; } else { $("gBtn").style.display="none"; }
+$("shareBtn").onclick=e=>{
+  e.preventDefault();
+  const url=location.href.split("#")[0], text=`Meine Versicherungsagentur – mit Schaden-Hilfe und Vorsorge-Rechnern: ${AGENTUR.name}`;
+  if(navigator.share) navigator.share({title:AGENTUR.name,text,url}).catch(()=>{});
+  else location.href="https://wa.me/?text="+encodeURIComponent(text+"\n"+url);
+};
+
+/* ---------- Unfall-Assistent ---------- */
+const UA={pos:null,zeit:null,fotos:[]};
+const SHOTS=["Überblick Unfallstelle","Schaden am eigenen Auto","Schaden am anderen Auto","Kennzeichen des Gegners","Führerschein / Papiere (falls gezeigt)"];
+$("uaShots").innerHTML=SHOTS.map((t,i)=>`<div class="shot"><span id="uaS${i}">⬜ ${t}</span><label>📷 Foto<input type="file" accept="image/*" capture="environment" data-i="${i}"></label></div>`).join("");
+document.querySelectorAll("#uaShots input").forEach(inp=>inp.onchange=()=>{
+  const f=inp.files[0]; if(!f) return; const i=+inp.dataset.i;
+  UA.fotos.push(new File([f],`unfall-${i+1}.jpg`,{type:f.type||"image/jpeg"}));
+  $("uaS"+i).textContent="✅ "+SHOTS[i];
+  const im=document.createElement("img"); im.src=URL.createObjectURL(f); $("uaThumbs").appendChild(im);
+});
+function uaGo(n){
+  document.querySelectorAll("#ua .st").forEach(s=>s.classList.toggle("on",+s.dataset.n===n));
+  document.querySelectorAll("#uaProg i").forEach((x,i)=>x.classList.toggle("on",i<=n));
+  if(n===1 && !UA.pos) uaLocate();
+  $("ua").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function uaStart(){ UA.zeit=new Date(); $("ua").style.display="block"; uaGo(0); }
+function uaLocate(){
+  $("uaPos").textContent="Standort wird ermittelt …";
+  if(!navigator.geolocation){ $("uaPos").textContent="Standort nicht verfügbar – bitte Ort im letzten Schritt kurz beschreiben."; return; }
+  navigator.geolocation.getCurrentPosition(p=>{
+    UA.pos={lat:p.coords.latitude.toFixed(5),lon:p.coords.longitude.toFixed(5)};
+    $("uaPos").innerHTML=`✅ Standort gefunden<br><a href="https://www.google.com/maps?q=${UA.pos.lat},${UA.pos.lon}" target="_blank" rel="noopener">Auf der Karte ansehen</a>`;
+  },()=>{ $("uaPos").textContent="Standort konnte nicht ermittelt werden – bitte Ort im letzten Schritt kurz beschreiben."; },{enableHighAccuracy:true,timeout:15000});
+}
+function uaText(){
+  const z=UA.zeit||new Date();
+  return `🚗 UNFALLMELDUNG\nZeit: ${z.toLocaleString("de-DE")}\n`+
+    (UA.pos?`Ort: https://www.google.com/maps?q=${UA.pos.lat},${UA.pos.lon}\n`:"Ort: \n")+
+    `Kennzeichen Gegner: ${$("uaKz").value}\nFahrer: ${$("uaName").value}\nVersicherung Gegner: ${$("uaVers").value}\nZeugen: ${$("uaZeug").value}\nHergang: ${$("uaWas").value}\nFotos: ${UA.fotos.length}`;
+}
+async function uaSend(){
+  const text=uaText();
+  if(UA.fotos.length && navigator.canShare && navigator.canShare({files:UA.fotos})){
+    try{ await navigator.share({files:UA.fotos,text}); return; }catch(e){ if(e.name==="AbortError") return; }
+  }
+  location.href=wa(text+(UA.fotos.length?"\n(Fotos schicke ich gleich hinterher)":""));
+}
 
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 </script>

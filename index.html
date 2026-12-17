@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f3d5e">
@@ -220,7 +223,7 @@ const AGENTUR = {
   inhaber:  "Stefan Zientek",
   telefon:  "+49525398990",          // mit Ländervorwahl
   whatsapp: "4915256503942",             // nur Ziffern, ohne + und Leerzeichen
-  email:    "zientek@provinzial.de.de",
+  email:    "zientek@provinzial.de",
   adresse:  "Am Hellweg 8b, 33014 Bad Driburg",
   zeiten: [["Mo & Mi","8:30–12:30 & 13:30–17 Uhr"],["Di & Do","8:30–12:30 & 13:30–18 Uhr"],["Fr","8:30–14 Uhr"]],  impressum:"Impressum & Datenschutz: bitte eintragen bzw. verlinken."
 };
@@ -475,6 +478,7 @@ $("vSend").onclick = e => {
   location.href = wa("Hallo, ich habe den Vorsorge-Rechner ausprobiert und würde das Ergebnis gern besprechen.\n" + s);
 };
 calc();
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 </script>
 </body>
 </html>

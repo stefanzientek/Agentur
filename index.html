@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d5e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Meine Agentur – Service-App</title>
+<style>
+  :root{
+    --ink:#14212b; --muted:#5b6b78; --line:#e3e8ec; --bg:#f5f7f9; --card:#fff;
+    --brand:#0f3d5e; --brand2:#1b6e8f; --accent:#e8f3f7;
+    --ok:#1f8a4c; --warn:#c98a00; --bad:#c0392b;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:var(--brand);color:#fff;padding:18px 18px 22px;padding-top:calc(18px + env(safe-area-inset-top))}
+  header .name{font-size:20px;font-weight:700}
+  header .sub{opacity:.8;font-size:14px}
+  main{padding:14px 14px 96px;max-width:640px;margin:0 auto}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+  nav button{flex:1;border:0;background:none;padding:10px 4px 8px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button .i{font-size:20px;line-height:1}
+  nav button.on{color:var(--brand);font-weight:600}
+  .view{display:none}.view.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+  h2{font-size:19px;margin:4px 0 12px}
+  h3{font-size:16px;margin:0 0 8px}
+  p{margin:0 0 10px}
+  .muted{color:var(--muted);font-size:14px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 12px;text-align:left;font-size:15px;font-weight:600;color:var(--ink)}
+  .tile .i{font-size:26px;display:block;margin-bottom:6px}
+  .tile.big{grid-column:1/-1;background:var(--bad);color:#fff;border-color:var(--bad)}
+  .btn{display:block;width:100%;text-align:center;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;background:var(--brand);color:#fff;text-decoration:none;margin-top:8px}
+  .btn.alt{background:var(--accent);color:var(--brand)}
+  .btn.wa{background:#1f9d55}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+  input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+  .seg{display:flex;background:var(--accent);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px;overflow-x:auto}
+  .seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:9px;font-size:14px;color:var(--brand);white-space:nowrap}
+  .seg button.on{background:#fff;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .result{background:var(--accent);border-radius:12px;padding:14px;margin-top:14px}
+  .kpi{font-size:28px;font-weight:800;color:var(--brand)}
+  .line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #c9dbe3;font-size:15px}
+  .line:last-child{border:0}
+  .line b{white-space:nowrap}
+  ol.steps{padding-left:20px;margin:0}ol.steps li{margin-bottom:8px}
+  .q{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .q:last-child{border:0}
+  .yn{display:flex;gap:6px;flex-shrink:0}
+  .yn button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:14px}
+  .yn button.y{background:var(--ok);color:#fff;border-color:var(--ok)}
+  .yn button.n{background:var(--bad);color:#fff;border-color:var(--bad)}
+  .amp{display:flex;align-items:center;gap:10px;padding:8px 0}
+  .dot{width:14px;height:14px;border-radius:50%;flex-shrink:0}
+  .note{font-size:12.5px;color:var(--muted);margin-top:10px}
+  details{margin-top:8px}summary{cursor:pointer;font-size:14px;color:var(--brand2);font-weight:600}
+  .chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:15px}
+  .chk input{width:auto}
+  .bar{height:12px;border-radius:6px;background:#d6e4ea;overflow:hidden;margin:6px 0}
+  .bar>div{height:100%;background:var(--brand2)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="name" id="hName"></div>
+  <div class="sub" id="hSub"></div>
+</header>
+
+<main>
+
+<!-- START -->
+<section class="view on" id="v-start">
+  <div class="tiles">
+    <button class="tile big" onclick="go('schaden')"><span class="i">🚨</span>Schaden melden – was jetzt?</button>
+    <button class="tile" onclick="go('vorsorge')"><span class="i">📊</span>Vorsorge-Rechner</button>
+    <button class="tile" onclick="go('vorsorge');seg('bav')"><span class="i">🏢</span>Betriebsrente (bAV)</button>
+    <button class="tile" onclick="go('vorsorge');seg('check')"><span class="i">✅</span>Vorsorge-Check</button>
+    <button class="tile" onclick="go('kontakt')"><span class="i">📞</span>Kontakt &amp; Termin</button>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Ihr persönlicher Ansprechpartner</h3>
+    <p class="muted" id="sIntro"></p>
+    <a class="btn" id="sCall">Anrufen</a>
+    <a class="btn wa" id="sWa">WhatsApp schreiben</a>
+  </div>
+</section>
+
+<!-- SCHADEN -->
+<section class="view" id="v-schaden">
+  <h2>Schaden – was jetzt?</h2>
+  <div class="card" style="border-color:var(--bad)">
+    <b>Bei Verletzten oder Gefahr: zuerst 112 anrufen.</b><br>
+    <span class="muted">Polizei: 110</span>
+    <div class="row"><a class="btn" style="background:var(--bad)" href="tel:112">112</a><a class="btn alt" href="tel:110">110</a></div>
+  </div>
+  <div class="seg" id="segS">
+    <button class="on" data-s="kfz">🚗 Unfall</button>
+    <button data-s="wasser">💧 Wasser</button>
+    <button data-s="einbruch">🔓 Einbruch</button>
+    <button data-s="sturm">🌪️ Sturm</button>
+  </div>
+  <div class="card" id="sBox"></div>
+  <a class="btn wa" id="sMeld">Schaden an die Agentur melden</a>
+  <a class="btn alt" id="sMeldTel">Agentur anrufen</a>
+</section>
+
+<!-- VORSORGE -->
+<section class="view" id="v-vorsorge">
+  <h2>Vorsorge-Rechner</h2>
+  <div class="seg" id="segV">
+    <button class="on" data-v="rente">Rente</button>
+    <button data-v="bu">Berufsunfähig</button>
+    <button data-v="bav">bAV</button>
+    <button data-v="check">Check</button>
+  </div>
+
+  <!-- Rentenlücke -->
+  <div class="card vp" id="p-rente">
+    <h3>Wie groß ist meine Rentenlücke?</h3>
+    <label>Alter heute</label><input id="rAlter" type="number" inputmode="numeric" value="35">
+    <label>Geplanter Rentenbeginn (Alter)</label><input id="rEnde" type="number" inputmode="numeric" value="67">
+    <label>Monatliches Netto heute (€)</label><input id="rNetto" type="number" inputmode="decimal" value="2400">
+    <label>Monatliches Brutto heute (€)</label><input id="rBrutto" type="number" inputmode="decimal" value="3800">
+    <label>Gesetzliche Rente laut Renteninformation (€, falls bekannt)</label>
+    <input id="rGrv" type="number" inputmode="decimal" placeholder="leer lassen = grobe Schätzung">
+    <label>Gewünschtes Einkommen im Alter (% vom Netto)</label>
+    <select id="rWunsch"><option>70</option><option selected>80</option><option>90</option><option>100</option></select>
+    <div class="result" id="rOut"></div>
+  </div>
+
+  <!-- BU -->
+  <div class="card vp" id="p-bu" style="display:none">
+    <h3>Was bliebe, wenn ich nicht mehr arbeiten kann?</h3>
+    <label>Monatliches Netto (€)</label><input id="bNetto" type="number" inputmode="decimal" value="2400">
+    <label>Monatliches Brutto (€)</label><input id="bBrutto" type="number" inputmode="decimal" value="3800">
+    <label>Volle Erwerbsminderungsrente laut Renteninformation (€, falls bekannt)</label>
+    <input id="bEm" type="number" inputmode="decimal" placeholder="leer lassen = grobe Schätzung">
+    <label>Monatliche Fixkosten (Miete, Kredit, Auto …) (€)</label><input id="bFix" type="number" inputmode="decimal" value="1600">
+    <div class="result" id="bOut"></div>
+  </div>
+
+  <!-- bAV -->
+  <div class="card vp" id="p-bav" style="display:none">
+    <h3>Betriebsrente: Was kostet sie mich wirklich?</h3>
+    <p class="muted">Entgeltumwandlung über Direktversicherung, Pensionskasse oder Pensionsfonds. Staat und Arbeitgeber zahlen mit.</p>
+    <label>Monatliches Brutto (€)</label><input id="aBrutto" type="number" inputmode="decimal" value="3800">
+    <label>Monatlicher Beitrag aus dem Brutto (€)</label><input id="aBeitrag" type="number" inputmode="decimal" value="150">
+    <label>Steuerklasse</label>
+    <select id="aStk"><option value="1">I / IV (ledig bzw. gleich verdienend)</option><option value="3">III (verheiratet, Hauptverdiener)</option></select>
+    <div class="row">
+      <div><label>Kinder</label><select id="aKind"><option value="1">ja</option><option value="0">nein</option></select></div>
+      <div><label>Kirchensteuer</label><select id="aKist"><option value="0">nein</option><option value="1">ja</option></select></div>
+    </div>
+    <label>Arbeitgeber-Zuschuss (€/Monat)</label>
+    <input id="aAg" type="number" inputmode="decimal" placeholder="leer = gesetzliche 15 %">
+    <div class="result" id="aOut"></div>
+  </div>
+
+  <!-- Check -->
+  <div class="card vp" id="p-check" style="display:none">
+    <h3>Vorsorge-Check in 1 Minute</h3>
+    <p class="muted">Einfach Ja oder Nein antippen.</p>
+    <div id="cQs"></div>
+    <div class="result" id="cOut"></div>
+  </div>
+
+  <a class="btn wa" id="vSend">Ergebnis mit meinem Berater besprechen</a>
+  <p class="note">Alle Berechnungen laufen nur auf Ihrem Handy. Es wird nichts gespeichert oder übertragen – erst wenn Sie selbst auf „besprechen“ tippen, öffnet sich WhatsApp mit Ihren Eckdaten, die Sie vor dem Absenden noch ändern können.<br><br>
+  <b>Unverbindliche Schätzung, keine Beratung.</b> Die Ergebnisse beruhen auf vereinfachten Annahmen (siehe jeweils „Annahmen“) und ersetzen kein persönliches Beratungsgespräch.</p>
+</section>
+
+<!-- KONTAKT -->
+<section class="view" id="v-kontakt">
+  <h2>Kontakt &amp; Termin</h2>
+  <div class="card">
+    <h3 id="kName"></h3>
+    <p id="kAdr" class="muted"></p>
+    <a class="btn" id="kCall">Anrufen</a>
+    <a class="btn wa" id="kWa">WhatsApp</a>
+    <a class="btn alt" id="kMail">E-Mail</a>
+    <a class="btn alt" id="kMap" target="_blank" rel="noopener">Route zum Büro</a>
+  </div>
+  <div class="card">
+    <h3>Öffnungszeiten</h3>
+    <div id="kZeiten"></div>
+  </div>
+  <div class="card">
+    <h3>Termin anfragen</h3>
+    <label>Worum geht es?</label>
+    <select id="tThema"><option>Vorsorge / Rente</option><option>Betriebsrente (bAV)</option><option>Kfz</option><option>Haus &amp; Wohnung</option><option>Schaden</option><option>Sonstiges</option></select>
+    <label>Wann passt es Ihnen?</label>
+    <select id="tZeit"><option>vormittags</option><option>nachmittags</option><option>abends</option><option>egal</option></select>
+    <a class="btn wa" id="tSend">Termin per WhatsApp anfragen</a>
+  </div>
+  <p class="note" id="kImp"></p>
+</section>
+
+</main>
+
+<nav>
+  <button class="on" data-go="start"><span class="i">🏠</span>Start</button>
+  <button data-go="schaden"><span class="i">🚨</span>Schaden</button>
+  <button data-go="vorsorge"><span class="i">📊</span>Vorsorge</button>
+  <button data-go="kontakt"><span class="i">📞</span>Kontakt</button>
+</nav>
+
+<script>
+/* =========================================================
+   1) AGENTUR-DATEN – hier anpassen
+   ========================================================= */
+const AGENTUR = {
+  name:     "Versicherungsagentur Stefan Zientek",
+  zusatz:   "Ihre Versicherungsagentur vor Ort",
+  inhaber:  "Stefan Zientek",
+  telefon:  "+49525398990",          // mit Ländervorwahl
+  whatsapp: "4915256503942",             // nur Ziffern, ohne + und Leerzeichen
+  email:    "zientek@provinzial.de.de",
+  adresse:  "Am Hellweg 8b, 33014 Bad Driburg",
+  zeiten: [["Mo & Mi","8:30–12:30 & 13:30–17 Uhr"],["Di & Do","8:30–12:30 & 13:30–18 Uhr"],["Fr","8:30–14 Uhr"]],  impressum:"Impressum & Datenschutz: bitte eintragen bzw. verlinken."
+};
+
+/* =========================================================
+   2) RECHENGRÖSSEN – jedes Jahr zum 1.1. prüfen (Stand 2026)
+   ========================================================= */
+const RG = {
+  jahr: 2026,
+  bbgRV: 8450,          // € mtl., Rentenversicherung
+  bbgKV: 5812.50,       // € mtl., Kranken-/Pflegeversicherung
+  bavSteuerfrei: 676,   // 8 % BBG RV, € mtl.
+  bavSVfrei: 338,       // 4 % BBG RV, € mtl.
+  agZuschuss: 0.15,     // gesetzlicher Mindestzuschuss
+  // Arbeitnehmer-Anteile Sozialversicherung
+  rv: 0.093, av: 0.013, kv: 0.0875, pv: 0.018, pvKinderlos: 0.006,
+  // Einkommensteuer-Tarif § 32a EStG
+  gfb: 12348, z2: 17799, z3: 69878, z4: 277825,
+  a2: 914.51, b2: 1400, a3: 173.10, b3: 2397, c3: 1034.87,
+  m4: 0.42, k4: 11135.63, m5: 0.45, k5: 19470.38,
+  kist: 0.09
+};
+
+/* ========================================================= */
+const $ = id => document.getElementById(id);
+const num = id => { const v = parseFloat(($(id).value||"").replace(",", ".")); return isNaN(v) ? 0 : v; };
+const eur = v => (Math.round(v)).toLocaleString("de-DE") + " €";
+const eur2 = v => v.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2}) + " €";
+const wa = txt => "https://wa.me/" + AGENTUR.whatsapp + "?text=" + encodeURIComponent(txt);
+
+/* Kopf & Kontakt füllen */
+$("hName").textContent = AGENTUR.name;
+$("hSub").textContent = AGENTUR.zusatz;
+$("sIntro").textContent = AGENTUR.inhaber + " – schnell erreichbar, persönlich vor Ort.";
+$("kName").textContent = AGENTUR.name;
+$("kAdr").textContent = AGENTUR.adresse;
+["sCall","kCall","sMeldTel"].forEach(i => $(i).href = "tel:" + AGENTUR.telefon.replace(/\s/g,""));
+$("sWa").href = $("kWa").href = wa("Hallo " + AGENTUR.inhaber.split(" ")[0] + ", ");
+$("kMail").href = "mailto:" + AGENTUR.email;
+$("kMap").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(AGENTUR.adresse);
+$("kZeiten").innerHTML = AGENTUR.zeiten.map(z => `<div class="line"><span>${z[0]}</span><b>${z[1]}</b></div>`).join("");
+$("kImp").textContent = AGENTUR.impressum;
+$("tSend").onclick = e => { e.preventDefault(); location.href = wa(`Hallo, ich hätte gern einen Termin.\nThema: ${$("tThema").value}\nAm liebsten: ${$("tZeit").value}`); };
+
+/* Navigation */
+function go(v){
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === v));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.go));
+
+/* ---------- Schaden ---------- */
+const SCHADEN = {
+  kfz:{t:"Verkehrsunfall", s:[
+    "Warnblinker an, Warnweste anziehen, Unfallstelle mit Warndreieck sichern.",
+    "Verletzte? Sofort 112. Bei Streit, Verdacht auf Alkohol oder Fahrerflucht: 110.",
+    "Fotos machen: Unfallstelle im Überblick, alle Schäden, Kennzeichen, Endstellung der Fahrzeuge.",
+    "Daten notieren: Name, Anschrift, Kennzeichen, Versicherung des Unfallgegners; Zeugen mit Telefonnummer.",
+    "Keine Schuld anerkennen und nichts unterschreiben, was Sie nicht verstehen.",
+    "Uns melden – wir kümmern uns um Werkstatt, Gutachter und Abwicklung."]},
+  wasser:{t:"Leitungswasser", s:[
+    "Haupthahn zudrehen. Bei Wasser in der Nähe von Steckdosen: Sicherung raus.",
+    "Wasser aufnehmen, Möbel und Wertsachen in Sicherheit bringen.",
+    "Alles fotografieren, bevor Sie aufräumen – auch beschädigte Gegenstände.",
+    "Beschädigte Sachen nicht wegwerfen, bis wir es besprochen haben.",
+    "Bei Mietwohnung: Vermieter bzw. Hausverwaltung informieren.",
+    "Uns melden – wir helfen bei Trocknung und Handwerkern."]},
+  einbruch:{t:"Einbruch / Diebstahl", s:[
+    "Nichts anfassen, nicht aufräumen – Spuren sichern lassen.",
+    "Sofort die Polizei rufen (110) und Anzeige erstatten. Aktenzeichen notieren.",
+    "Bank- und Kreditkarten sperren (Sperr-Notruf 116 116).",
+    "Liste der gestohlenen Sachen anlegen – mit Kaufbelegen oder Fotos, soweit vorhanden.",
+    "Die Stehlgutliste auch der Polizei geben.",
+    "Uns melden – auch für Notreparatur von Tür oder Fenster."]},
+  sturm:{t:"Sturm / Hagel / Unwetter", s:[
+    "Erst wenn es sicher ist: Schaden ansehen. Nicht aufs Dach steigen!",
+    "Weitere Schäden verhindern, z. B. Fenster abdecken, Plane über Dachschaden (nur wenn gefahrlos).",
+    "Alles fotografieren – Gebäude, Auto, Garten, umgestürzte Bäume.",
+    "Belege für Notmaßnahmen aufheben.",
+    "Uns melden – wir sagen Ihnen, welche Versicherung zuständig ist."]}
+};
+let sCur = "kfz";
+function showS(k){
+  sCur = k;
+  document.querySelectorAll("#segS button").forEach(b => b.classList.toggle("on", b.dataset.s === k));
+  $("sBox").innerHTML = `<h3>${SCHADEN[k].t}</h3><ol class="steps">${SCHADEN[k].s.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+  $("sMeld").href = wa(`Hallo, ich möchte einen Schaden melden.\nArt: ${SCHADEN[k].t}\nWann: \nWo: \nWas ist passiert: \n(Fotos schicke ich gleich mit)`);
+}
+document.querySelectorAll("#segS button").forEach(b => b.onclick = () => showS(b.dataset.s));
+showS("kfz");
+
+/* ---------- Vorsorge: Reiter ---------- */
+let vCur = "rente";
+function seg(k){
+  vCur = k;
+  document.querySelectorAll("#segV button").forEach(b => b.classList.toggle("on", b.dataset.v === k));
+  document.querySelectorAll(".vp").forEach(p => p.style.display = p.id === "p-" + k ? "block" : "none");
+  calc();
+}
+document.querySelectorAll("#segV button").forEach(b => b.onclick = () => seg(b.dataset.v));
+
+/* ---------- Rentenlücke ---------- */
+let sumRente = "";
+function calcRente(){
+  const alter = num("rAlter"), ende = num("rEnde"), netto = num("rNetto"), brutto = num("rBrutto");
+  const jahre = Math.max(1, ende - alter);
+  const wunsch = netto * num("rWunsch") / 100;
+  const grvEingabe = num("rGrv");
+  // Schätzung: rund 40 % des heutigen Bruttos als Bruttorente, abzüglich ca. 11 % KV/PV
+  const grvBrutto = grvEingabe > 0 ? grvEingabe : brutto * 0.40;
+  const grvNetto = grvBrutto * 0.89;
+  const luecke = Math.max(0, wunsch - grvNetto);
+  // Kapitalbedarf: 25 Jahre Rentenbezug, 1 % Realzins in der Rente
+  const rR = 0.01/12, nR = 25*12;
+  const kapital = luecke * (1 - Math.pow(1+rR,-nR)) / rR;
+  // Sparrate: 3 % Realrendite bis Rentenbeginn
+  const rS = 0.03/12, nS = jahre*12;
+  const rate = kapital * rS / (Math.pow(1+rS,nS) - 1);
+  const anteil = wunsch > 0 ? Math.min(100, grvNetto / wunsch * 100) : 0;
+  $("rOut").innerHTML = `
+    <div class="muted">Ihre monatliche Lücke (in heutiger Kaufkraft)</div>
+    <div class="kpi">${eur(luecke)}</div>
+    <div class="bar"><div style="width:${anteil}%"></div></div>
+    <div class="muted" style="margin-bottom:8px">Die gesetzliche Rente deckt ca. ${Math.round(anteil)} % Ihres Wunsch-Einkommens</div>
+    <div class="line"><span>Wunsch-Einkommen</span><b>${eur(wunsch)}</b></div>
+    <div class="line"><span>Gesetzl. Rente netto ${grvEingabe>0?"":"(geschätzt)"}</span><b>${eur(grvNetto)}</b></div>
+    <div class="line"><span>Nötiges Kapital zum Rentenbeginn</span><b>${eur(kapital)}</b></div>
+    <div class="line"><span>Sparrate, um die Lücke zu schließen</span><b>ca. ${eur(rate)} / Monat</b></div>
+    <details><summary>Annahmen</summary><p class="note">Alle Beträge in heutiger Kaufkraft. Gesetzliche Rente ohne Angabe: grob 40 % des heutigen Bruttos, davon ca. 11 % Kranken- und Pflegeversicherung abgezogen. Steuern auf die Rente nicht berücksichtigt. Rentenbezug 25 Jahre, Verzinsung nach Inflation 3 % in der Ansparphase und 1 % in der Rente. Das ist kein Versprechen über künftige Erträge – die tatsächliche Entwicklung kann deutlich abweichen.</p></details>`;
+  sumRente = `Rentenlücken-Rechner: Alter ${alter}, Rente mit ${ende}, Netto ${eur(netto)}, Brutto ${eur(brutto)} → Lücke ca. ${eur(luecke)}/Monat`;
+}
+
+/* ---------- BU ---------- */
+let sumBu = "";
+function calcBu(){
+  const netto = num("bNetto"), brutto = num("bBrutto"), fix = num("bFix");
+  const emE = num("bEm");
+  const em = emE > 0 ? emE*0.89 : brutto*0.30*0.89;
+  const luecke = Math.max(0, netto - em);
+  const fixDeck = fix > 0 ? em - fix : 0;
+  $("bOut").innerHTML = `
+    <div class="muted">Es fehlen Ihnen jeden Monat</div>
+    <div class="kpi" style="color:var(--bad)">${eur(luecke)}</div>
+    <div class="line"><span>Heutiges Netto</span><b>${eur(netto)}</b></div>
+    <div class="line"><span>Volle Erwerbsminderungsrente netto ${emE>0?"":"(geschätzt)"}</span><b>${eur(em)}</b></div>
+    <div class="line"><span>Nach Abzug Ihrer Fixkosten bleiben</span><b style="color:${fixDeck<0?"var(--bad)":"inherit"}">${eur(fixDeck)}</b></div>
+    <p class="note" style="margin-top:10px">Wichtig: Die volle Erwerbsminderungsrente gibt es nur, wer in <b>keinem</b> Beruf mehr als 3 Stunden am Tag arbeiten kann. Ein eigener Berufsschutz besteht für die meisten Jüngeren nicht mehr.</p>
+    <details><summary>Annahmen</summary><p class="note">Ohne Angabe: volle Erwerbsminderungsrente grob 30 % des Bruttos, abzüglich ca. 11 % Kranken- und Pflegeversicherung. Ihr tatsächlicher Wert steht in Ihrer jährlichen Renteninformation.</p></details>`;
+  sumBu = `BU-Check: Netto ${eur(netto)}, Fixkosten ${eur(fix)} → Lücke bei Berufsunfähigkeit ca. ${eur(luecke)}/Monat`;
+}
+
+/* ---------- bAV ---------- */
+function est(zve){
+  const x = Math.floor(Math.max(0,zve));
+  if (x <= RG.gfb) return 0;
+  if (x <= RG.z2){ const y=(x-RG.gfb)/10000; return (RG.a2*y+RG.b2)*y; }
+  if (x <= RG.z3){ const z=(x-RG.z2)/10000; return (RG.a3*z+RG.b3)*z+RG.c3; }
+  if (x <= RG.z4) return RG.m4*x-RG.k4;
+  return RG.m5*x-RG.k5;
+}
+function steuerJahr(bruttoMon, stk){
+  // stark vereinfachtes zu versteuerndes Einkommen
+  const jahr = bruttoMon*12;
+  const vorsorge = Math.min(jahr, RG.bbgRV*12)*(RG.rv) + Math.min(jahr, RG.bbgKV*12)*(RG.kv+RG.pv);
+  const zve = jahr - vorsorge - 1230 - 36;
+  return stk === 3 ? 2*est(zve/2) : est(zve);
+}
+function svMon(brutto, kinder){
+  const pv = RG.pv + (kinder ? 0 : RG.pvKinderlos);
+  return Math.min(brutto,RG.bbgRV)*(RG.rv+RG.av) + Math.min(brutto,RG.bbgKV)*(RG.kv+pv);
+}
+let sumBav = "";
+function calcBav(){
+  const brutto = num("aBrutto"), beitrag = num("aBeitrag");
+  const stk = parseInt($("aStk").value), kinder = $("aKind").value === "1", kist = $("aKist").value === "1";
+  const steuerfrei = Math.min(beitrag, RG.bavSteuerfrei);
+  const svfrei = Math.min(beitrag, RG.bavSVfrei);
+  const ag = $("aAg").value.trim() !== "" ? num("aAg") : Math.round(svfrei*RG.agZuschuss*100)/100;
+
+  const st0 = steuerJahr(brutto, stk), st1 = steuerJahr(brutto - steuerfrei, stk);
+  // Hinweis: die Vorsorgepauschale sinkt mit, wenn SV-frei umgewandelt wird – vernachlässigt
+  let stErsp = (st0 - st1)/12;
+  if (kist) stErsp *= (1 + RG.kist);
+  const svErsp = svMon(brutto, kinder) - svMon(brutto - svfrei, kinder);
+  const netto = Math.max(0, beitrag - stErsp - svErsp);
+  const gesamt = beitrag + ag;
+  const hebel = netto > 0 ? gesamt / netto : 0;
+
+  let warn = "";
+  if (beitrag > RG.bavSteuerfrei) warn = `<p class="note" style="color:var(--bad)">Beiträge über ${eur(RG.bavSteuerfrei)} im Monat sind nicht mehr steuerfrei – dafür bitte persönlich beraten lassen.</p>`;
+
+  $("aOut").innerHTML = `
+    <div class="muted">Ihr echter Netto-Aufwand</div>
+    <div class="kpi">${eur2(netto)} <span style="font-size:15px;font-weight:600">/ Monat</span></div>
+    <div class="muted" style="margin-bottom:8px">In den Vertrag fließen aber <b>${eur2(gesamt)}</b>${hebel?` – das ist das ${hebel.toLocaleString("de-DE",{maximumFractionDigits:1})}-Fache Ihres Aufwands`:""}.</div>
+    <div class="line"><span>Ihr Beitrag aus dem Brutto</span><b>${eur2(beitrag)}</b></div>
+    <div class="line"><span>– gesparte Steuern${kist?" inkl. KiSt":""}</span><b>${eur2(stErsp)}</b></div>
+    <div class="line"><span>– gesparte Sozialabgaben</span><b>${eur2(svErsp)}</b></div>
+    <div class="line"><span>+ Zuschuss vom Arbeitgeber</span><b>${eur2(ag)}</b></div>
+    <div class="line"><span>Gesamtbeitrag in den Vertrag</span><b>${eur2(gesamt)}</b></div>
+    ${warn}
+    <details><summary>Gut zu wissen</summary><p class="note">
+      • ${RG.jahr}: bis ${eur(RG.bavSteuerfrei)} im Monat steuerfrei, davon bis ${eur(RG.bavSVfrei)} auch sozialabgabenfrei.<br>
+      • Der Arbeitgeber muss in der Regel mindestens 15 % des umgewandelten Betrags zuschießen, soweit er selbst Sozialabgaben spart. Manche Tarifverträge oder Arbeitgeber zahlen mehr.<br>
+      • Die spätere Betriebsrente ist steuerpflichtig, und auf sie fallen in der Regel Kranken- und Pflegeversicherungsbeiträge an.<br>
+      • Weil weniger Rentenbeiträge gezahlt werden, fällt die gesetzliche Rente etwas niedriger aus.<br>
+      • Rechnung vereinfacht: ohne Solidaritätszuschlag, Freibeträge und Sonderfälle. Ihr Lohnbüro bzw. eine persönliche Beratung liefert die genauen Werte.
+    </p></details>`;
+  sumBav = `bAV-Rechner: Brutto ${eur(brutto)}, Beitrag ${eur(beitrag)}, StKl ${stk===3?"III":"I/IV"}, Kinder ${kinder?"ja":"nein"} → Netto-Aufwand ca. ${eur2(netto)}, in den Vertrag ${eur2(gesamt)}`;
+}
+
+/* ---------- Check ---------- */
+const QS = [
+  {k:"phv", q:"Ich habe eine private Haftpflicht­versicherung.", w:3},
+  {k:"bu",  q:"Mein Einkommen ist bei Berufs­unfähigkeit abgesichert.", w:3},
+  {k:"bav", q:"Ich nutze eine Betriebsrente (bAV) über meinen Arbeitgeber.", w:2},
+  {k:"ren", q:"Ich spare zusätzlich privat fürs Alter.", w:2},
+  {k:"rl",  q:"Meine Familie / mein Kredit ist bei meinem Tod abgesichert.", w:2, hint:"Nur wichtig bei Familie oder Hauskredit"},
+  {k:"pfl", q:"Ich habe mich mit dem Thema Pflege beschäftigt.", w:1}
+];
+const ANS = {};
+$("cQs").innerHTML = QS.map(x => `
+  <div class="q"><div>${x.q}${x.hint?`<div class="muted" style="font-size:12.5px">${x.hint}</div>`:""}</div>
+  <div class="yn"><button data-k="${x.k}" data-a="1">Ja</button><button data-k="${x.k}" data-a="0">Nein</button></div></div>`).join("");
+document.querySelectorAll("#cQs .yn button").forEach(b => b.onclick = () => {
+  ANS[b.dataset.k] = b.dataset.a === "1";
+  b.parentNode.querySelectorAll("button").forEach(x => x.className = "");
+  b.className = b.dataset.a === "1" ? "y" : "n";
+  calcCheck();
+});
+let sumCheck = "";
+function calcCheck(){
+  const done = QS.filter(x => x.k in ANS);
+  if (!done.length){ $("cOut").innerHTML = `<span class="muted">Ihr Ergebnis erscheint hier.</span>`; sumCheck=""; return; }
+  const offen = done.filter(x => !ANS[x.k]);
+  const farbe = x => x.w>=3 ? "var(--bad)" : x.w==2 ? "var(--warn)" : "#8a9aa6";
+  const rows = offen.map(x => `<div class="amp"><span class="dot" style="background:${farbe(x)}"></span><span>${x.q.replace("Ich habe","Fehlt:").replace("Ich nutze","Noch nicht:").replace("Ich spare","Noch nicht:").replace("Mein ","Offen: Mein ").replace("Meine ","Offen: Meine ").replace("Ich habe mich","Offen:")}</span></div>`).join("");
+  const gesamt = offen.some(x=>x.w>=3) ? ["var(--bad)","Hier lohnt sich ein Gespräch – wichtige Lücken."] :
+                 offen.length ? ["var(--warn)","Gute Basis – ein paar Punkte sind noch offen."] :
+                 ["var(--ok)","Sehr gut aufgestellt! Ein Check alle 1–2 Jahre lohnt trotzdem."];
+  $("cOut").innerHTML = `<div class="amp"><span class="dot" style="width:22px;height:22px;background:${gesamt[0]}"></span><b>${gesamt[1]}</b></div>${rows}`;
+  sumCheck = "Vorsorge-Check – offen: " + (offen.length ? offen.map(x=>x.k.toUpperCase()).join(", ") : "nichts");
+}
+
+/* ---------- Senden ---------- */
+function calc(){ if(vCur==="rente")calcRente(); if(vCur==="bu")calcBu(); if(vCur==="bav")calcBav(); if(vCur==="check")calcCheck(); }
+document.querySelectorAll("#v-vorsorge input, #v-vorsorge select").forEach(el => el.addEventListener("input", calc));
+$("vSend").onclick = e => {
+  e.preventDefault();
+  const s = {rente:sumRente, bu:sumBu, bav:sumBav, check:sumCheck}[vCur] || "";
+  location.href = wa("Hallo, ich habe den Vorsorge-Rechner ausprobiert und würde das Ergebnis gern besprechen.\n" + s);
+};
+calc();
+</script>
+</body>
+</html>

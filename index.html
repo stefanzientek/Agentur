@@ -92,6 +92,7 @@
     <button class="tile" onclick="go('vorsorge')"><span class="i">📊</span>Vorsorge-Rechner</button>
     <button class="tile" onclick="go('vorsorge');seg('bav')"><span class="i">🏢</span>Betriebsrente (bAV)</button>
     <button class="tile" onclick="go('vorsorge');seg('check')"><span class="i">✅</span>Vorsorge-Check</button>
+    <button class="tile" onclick="go('sach')"><span class="i">🏡</span>Haus &amp; Auto-Check</button>
     <button class="tile" onclick="go('kontakt')"><span class="i">📞</span>Kontakt &amp; Termin</button>
   </div>
   <div class="card" style="margin-top:12px">
@@ -186,6 +187,63 @@
   <b>Unverbindliche Schätzung, keine Beratung.</b> Die Ergebnisse beruhen auf vereinfachten Annahmen (siehe jeweils „Annahmen“) und ersetzen kein persönliches Beratungsgespräch.</p>
 </section>
 
+<!-- HAUS & AUTO -->
+<section class="view" id="v-sach">
+  <h2>Haus &amp; Auto</h2>
+  <div class="seg" id="segH">
+    <button class="on" data-h="hausrat">Hausrat</button>
+    <button data-h="elementar">Unwetter</button>
+    <button data-h="kfz">Kfz</button>
+    <button data-h="rs">Rechtsschutz</button>
+  </div>
+
+  <div class="card hp" id="h-hausrat">
+    <h3>Reicht meine Hausrat-Summe?</h3>
+    <p class="muted">Ist die Summe zu niedrig, zahlt die Versicherung im Schaden nur anteilig – das nennt man Unterversicherung.</p>
+    <label>Wohnfläche (m²)</label><input id="hrQm" type="number" inputmode="decimal" value="90">
+    <label>Wie ist Ihre Wohnung eingerichtet?</label>
+    <select id="hrStil"><option value="650">einfach / normal</option><option value="800" selected>gut ausgestattet</option><option value="1000">gehoben</option></select>
+    <label>Aktuelle Versicherungssumme (€, steht im Versicherungsschein)</label><input id="hrVs" type="number" inputmode="decimal" placeholder="z. B. 50000">
+    <div class="result" id="hrOut"></div>
+  </div>
+
+  <div class="card hp" id="h-elementar" style="display:none">
+    <h3>Ist mein Haus gegen Unwetter geschützt?</h3>
+    <p class="muted">Sturm und Hagel sind meist mitversichert – Starkregen, Hochwasser und Rückstau aber nur mit einem extra Elementarschutz.</p>
+    <div id="elQs"></div>
+    <div class="result" id="elOut"></div>
+    <a class="btn alt" href="https://www.dieversicherer.de/versicherer/wohnen/naturgefahren-check" target="_blank" rel="noopener">🌧️ Hochwasser-Check für meine Adresse</a>
+    <p class="note">Der Hochwasser-Check ist ein kostenloses Angebot des Versichererverbands GDV. Ihre Adresse geben Sie dort ein, nicht in dieser App.</p>
+  </div>
+
+  <div class="card hp" id="h-kfz" style="display:none">
+    <h3>Kfz-Versicherung: Wechseltermin</h3>
+    <div class="result" id="kfzOut"></div>
+    <ol class="steps" style="margin-top:14px">
+      <li>Die meisten Kfz-Verträge laufen bis 31.12. Kündigen bzw. wechseln geht dann bis <b>30.11.</b></li>
+      <li>Wird Ihr Beitrag erhöht, haben Sie meist ein Sonderkündigungsrecht – einen Monat ab Erhalt der Rechnung.</li>
+      <li>Auto verkauft oder neu gekauft? Dann gilt sowieso ein eigener Termin – kurz bei uns melden.</li>
+    </ol>
+    <a class="btn alt" id="kfzIcs">📅 Erinnerung im Kalender speichern (1. November)</a>
+    <a class="btn wa" id="kfzWa">Kfz-Beitrag prüfen lassen</a>
+  </div>
+
+  <div class="card hp" id="h-rs" style="display:none">
+    <h3>Was kostet ein Streit vor Gericht?</h3>
+    <p class="muted">Wer verliert, zahlt meist alles: das Gericht, den eigenen und den gegnerischen Anwalt.</p>
+    <label>Worum wird gestritten? (Streitwert in €)</label>
+    <input id="rsWert" type="number" inputmode="decimal" value="5000">
+    <div class="row" style="margin-top:8px">
+      <button class="btn alt" style="margin:0" onclick="rsSet(1500)">Mietkaution</button>
+      <button class="btn alt" style="margin:0" onclick="rsSet(8000)">Autokauf</button>
+      <button class="btn alt" style="margin:0" onclick="rsSet(20000)">Handwerker</button>
+    </div>
+    <div class="result" id="rsOut"></div>
+  </div>
+
+  <p class="note"><b>Unverbindliche Orientierung, keine Beratung.</b> Ob und wie Sie versichert sind, steht in Ihren Vertragsunterlagen – wir schauen gern gemeinsam drauf.</p>
+</section>
+
 <!-- KONTAKT -->
 <section class="view" id="v-kontakt">
   <h2>Kontakt &amp; Termin</h2>
@@ -218,6 +276,7 @@
   <button class="on" data-go="start"><span class="i">🏠</span>Start</button>
   <button data-go="schaden"><span class="i">🚨</span>Schaden</button>
   <button data-go="vorsorge"><span class="i">📊</span>Vorsorge</button>
+  <button data-go="sach"><span class="i">🚗</span>Haus &amp; Auto</button>
   <button data-go="kontakt"><span class="i">📞</span>Kontakt</button>
 </nav>
 
@@ -486,6 +545,92 @@ $("vSend").onclick = e => {
   location.href = wa("Hallo, ich habe den Vorsorge-Rechner ausprobiert und würde das Ergebnis gern besprechen.\n" + s);
 };
 calc();
+/* ---------- Haus & Auto ---------- */
+let hCur="hausrat";
+function segH(k){
+  hCur=k;
+  document.querySelectorAll("#segH button").forEach(b=>b.classList.toggle("on",b.dataset.h===k));
+  document.querySelectorAll(".hp").forEach(p=>p.style.display=p.id==="h-"+k?"block":"none");
+  calcH();
+}
+document.querySelectorAll("#segH button").forEach(b=>b.onclick=()=>segH(b.dataset.h));
+const ansprech = AGENTUR.inhaber.split(" ")[0];
+
+function calcHausrat(){
+  const qm=num("hrQm"), satz=num("hrStil"), vs=num("hrVs");
+  const bedarf=qm*satz;
+  let txt="", col="var(--brand)";
+  if(vs>0){
+    const q=vs/bedarf;
+    if(q>=1){ txt=`<b style="color:var(--ok)">Passt.</b> Ihre Summe deckt den geschätzten Wert.`; }
+    else { col="var(--bad)"; txt=`<b style="color:var(--bad)">Achtung, mögliche Unterversicherung:</b> Ihnen fehlen ca. ${eur(bedarf-vs)}. Bei einem Schaden von 10.000 € bekämen Sie womöglich nur ca. ${eur(10000*q)}.`; }
+  } else txt=`Tragen Sie Ihre Versicherungssumme ein, dann sehen Sie, ob sie reicht.`;
+  $("hrOut").innerHTML=`<div class="muted">Geschätzter Wert Ihres Hausrats</div><div class="kpi" style="color:${col}">${eur(bedarf)}</div><p style="margin:6px 0 0">${txt}</p>
+   <p class="note">Viele Tarife verzichten auf den Unterversicherungs-Einwand, wenn die Summe einen festen Betrag pro m² erreicht. Welcher Betrag das bei Ihnen ist, steht im Vertrag. Hier gerechnet mit ${eur(satz)} pro m² als Richtwert.</p>`;
+  return `Hausrat-Check: ${qm} m², Summe ${vs?eur(vs):"unbekannt"}, Richtwert ${eur(bedarf)}`;
+}
+
+const EL=[{k:"el",q:"Mein Haus / meine Wohnung ist gegen Starkregen &amp; Hochwasser (Elementar) versichert.",w:3},
+          {k:"rs",q:"Ich habe eine Rückstauklappe im Keller.",w:2,hint:"Nur wichtig mit Keller oder Souterrain"},
+          {k:"hr",q:"Auch mein Hausrat ist gegen Elementarschäden versichert.",w:2},
+          {k:"wert",q:"Die Versicherungssumme meines Gebäudes wurde in den letzten 5 Jahren geprüft.",w:2}];
+const ELA={};
+$("elQs").innerHTML=EL.map(x=>`<div class="q"><div>${x.q}${x.hint?`<div class="muted" style="font-size:12.5px">${x.hint}</div>`:""}</div><div class="yn"><button data-k="${x.k}" data-a="1">Ja</button><button data-k="${x.k}" data-a="0">Nein</button></div></div>`).join("");
+document.querySelectorAll("#elQs .yn button").forEach(b=>b.onclick=()=>{ELA[b.dataset.k]=b.dataset.a==="1";b.parentNode.querySelectorAll("button").forEach(x=>x.className="");b.className=b.dataset.a==="1"?"y":"n";calcH();});
+function calcEl(){
+  const done=EL.filter(x=>x.k in ELA);
+  if(!done.length){$("elOut").innerHTML=`<span class="muted">Ihr Ergebnis erscheint hier.</span>`;return "";}
+  const off=done.filter(x=>!ELA[x.k]);
+  const g=off.some(x=>x.w>=3)?["var(--bad)","Großes Risiko: Ein Starkregen kann teuer werden – lassen Sie uns sprechen."]:off.length?["var(--warn)","Gute Basis, ein paar Punkte sind offen."]:["var(--ok)","Sehr gut geschützt!"];
+  $("elOut").innerHTML=`<div class="amp"><span class="dot" style="width:22px;height:22px;background:${g[0]}"></span><b>${g[1]}</b></div>`+off.map(x=>`<div class="amp"><span class="dot" style="background:${x.w>=3?"var(--bad)":"var(--warn)"}"></span><span>Offen: ${x.q.replace(/^(Mein |Ich habe |Auch mein |Die )/,"")}</span></div>`).join("");
+  return "Unwetter-Check – offen: "+(off.length?off.map(x=>x.k.toUpperCase()).join(", "):"nichts");
+}
+
+function calcKfz(){
+  const now=new Date(); let y=now.getFullYear(); let d=new Date(y,10,30,23,59);
+  if(now>d){ y++; d=new Date(y,10,30,23,59); }
+  const tage=Math.ceil((d-now)/86400000);
+  $("kfzOut").innerHTML=`<div class="muted">Bis zum Wechsel-Stichtag 30.11.${y}</div><div class="kpi">${tage} Tage</div>`;
+  $("kfzWa").href=wa(`Hallo ${ansprech}, können Sie meinen Kfz-Beitrag vor dem 30.11. prüfen?\nKennzeichen: `);
+  return "Kfz: Beitrag vor dem 30.11. prüfen";
+}
+$("kfzIcs").onclick=e=>{
+  e.preventDefault();
+  const now=new Date(); let y=now.getFullYear(); if(now>new Date(y,10,1)) y++;
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Agentur//DE","BEGIN:VEVENT","UID:kfz-"+y+"@agentur","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z",
+    "DTSTART;VALUE=DATE:"+y+"1101","DTEND;VALUE=DATE:"+y+"1102","RRULE:FREQ=YEARLY",
+    "SUMMARY:Kfz-Versicherung prüfen (Stichtag 30.11.)","DESCRIPTION:"+AGENTUR.name+" – "+AGENTUR.telefon,
+    "BEGIN:VALARM","TRIGGER:PT9H","ACTION:DISPLAY","DESCRIPTION:Kfz-Versicherung prüfen","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"})); a.download="kfz-erinnerung.ics"; document.body.appendChild(a); a.click(); a.remove();
+};
+
+/* Kostenrisiko verlorener Zivilprozess (Gericht + 2 Anwälte), Stand 01/2026 */
+const RS=[[500,474.02,1024.82],[1000,783.96,1695.32],[2500,1825.32,3944.30],[5000,2668.38,5760.36],[10000,4776.00,10300.52],[25000,6869.76,14836.88]];
+function rsInterp(w,i){
+  if(w<=RS[0][0]) return RS[0][i];
+  for(let j=1;j<RS.length;j++){ if(w<=RS[j][0]){const a=RS[j-1],b=RS[j];return a[i]+(b[i]-a[i])*(w-a[0])/(b[0]-a[0]);} }
+  const a=RS[RS.length-2],b=RS[RS.length-1]; return b[i]+(b[i]-a[i])/(b[0]-a[0])*(w-b[0])*0.6;
+}
+function rsSet(v){ $("rsWert").value=v; calcH(); }
+function calcRs(){
+  const w=Math.max(0,num("rsWert"));
+  const k1=rsInterp(w,1), k2=rsInterp(w,2);
+  $("rsOut").innerHTML=`<div class="muted">Wenn Sie verlieren, zahlen Sie ca.</div><div class="kpi" style="color:var(--bad)">${eur(k1)}</div>
+   <div class="line"><span>Streitwert</span><b>${eur(w)}</b></div>
+   <div class="line"><span>Nur 1. Instanz</span><b>ca. ${eur(k1)}</b></div>
+   <div class="line"><span>Mit Berufung (2 Instanzen)</span><b>ca. ${eur(k2)}</b></div>
+   ${w>0?`<p style="margin:8px 0 0">Das sind rund <b>${Math.round(k1/w*100)} %</b> des Betrags, um den Sie streiten.</p>`:""}
+   <p class="note">Gerichtskosten plus eigener und gegnerischer Anwalt nach den gesetzlichen Gebühren (Stand 01/2026), Zwischenwerte geschätzt. Gutachter, Zeugen und Reisekosten kommen noch dazu.</p>`;
+  return `Rechtsschutz-Rechner: Streitwert ${eur(w)} → Kostenrisiko ca. ${eur(k1)}`;
+}
+let sumH="";
+function calcH(){ sumH = hCur==="hausrat"?calcHausrat():hCur==="elementar"?calcEl():hCur==="kfz"?calcKfz():calcRs(); }
+document.querySelectorAll("#v-sach input, #v-sach select").forEach(el=>el.addEventListener("input",calcH));
+const hSend=document.createElement("a"); hSend.className="btn wa"; hSend.textContent="Ergebnis mit meinem Berater besprechen"; hSend.href="#";
+document.querySelector("#v-sach > p.note").before(hSend);
+hSend.onclick=e=>{e.preventDefault(); location.href=wa("Hallo, ich habe den Haus & Auto-Check ausprobiert und würde gern darüber sprechen.\n"+sumH);};
+calcH();
+
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 </script>
 </body>

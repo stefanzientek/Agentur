@@ -133,6 +133,10 @@
   </div>
   <button class="btn" style="background:var(--bad);font-size:17px;margin:0 0 12px" onclick="uaStart()">🚗💥 Unfall-Assistent starten</button>
   <div class="card wiz" id="ua" style="display:none">
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn alt" style="margin:0;padding:10px" id="uaVoice" onclick="uaToggleVoice()">🔊 Vorlesen: an</button>
+      <a class="btn" style="margin:0;padding:10px;background:#1f9d55" id="uaCall">📞 Agentur anrufen</a>
+    </div>
     <div class="prog" id="uaProg"><i></i><i></i><i></i><i></i></div>
     <div class="st" data-n="0">
       <h3>1. Sicherheit zuerst</h3>
@@ -732,7 +736,7 @@ document.querySelectorAll("#uaShots input").forEach(inp=>inp.onchange=()=>{
   $("uaS"+i).textContent="✅ "+SHOTS[i];
   const im=document.createElement("img"); im.src=URL.createObjectURL(f); $("uaThumbs").appendChild(im);
 });
-function uaGo(n){
+var uaGo = function(n){
   document.querySelectorAll("#ua .st").forEach(s=>s.classList.toggle("on",+s.dataset.n===n));
   document.querySelectorAll("#uaProg i").forEach((x,i)=>x.classList.toggle("on",i<=n));
   if(n===1 && !UA.pos) uaLocate();
@@ -760,6 +764,34 @@ async function uaSend(){
   }
   location.href=wa(text+(UA.fotos.length?"\n(Fotos schicke ich gleich hinterher)":""));
 }
+
+/* ---------- Vorlesen im Unfall-Assistenten ---------- */
+const UA_SAY=[
+  "Ganz ruhig, ich helfe Ihnen Schritt für Schritt. Zuerst: Warnblinker an und Warnweste anziehen. Sichern Sie die Unfallstelle mit dem Warndreieck. Gibt es Verletzte, rufen Sie sofort die 112. Wenn alles sicher ist, tippen Sie auf Weiter.",
+  "Jetzt ermittle ich Ihren Standort, damit wir wissen, wo es passiert ist. Wenn das Handy fragt, tippen Sie auf Erlauben. Danach tippen Sie auf Weiter.",
+  "Jetzt machen Sie bitte ein paar Fotos. Tippen Sie jeweils auf Foto. Zuerst einen Überblick der Unfallstelle, dann die Schäden an beiden Autos und das Kennzeichen des anderen Fahrzeugs. Dann tippen Sie auf Weiter.",
+  "Fast geschafft. Tragen Sie, wenn möglich, das Kennzeichen, den Namen und die Versicherung des anderen Fahrers ein, und wenn es Zeugen gibt, deren Namen und Telefonnummer. Erkennen Sie bitte keine Schuld an. Zum Schluss tippen Sie auf An die Agentur senden. Wir melden uns bei Ihnen."
+];
+let uaVoiceOn = "speechSynthesis" in window;
+if(!uaVoiceOn){ document.addEventListener("DOMContentLoaded",()=>{}); }
+function uaSpeak(n){
+  if(!uaVoiceOn || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(UA_SAY[n]); u.lang="de-DE"; u.rate=0.92;
+  const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith("de")); if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
+function uaToggleVoice(){
+  uaVoiceOn=!uaVoiceOn;
+  $("uaVoice").textContent = uaVoiceOn ? "🔊 Vorlesen: an" : "🔇 Vorlesen: aus";
+  if(!uaVoiceOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  else uaSpeak(uaStep);
+}
+let uaStep=0;
+$("uaCall").href="tel:"+AGENTUR.telefon.replace(/\s/g,"");
+if(!("speechSynthesis" in window)) $("uaVoice").style.display="none";
+const _uaGo=uaGo;
+uaGo=function(n){ uaStep=n; _uaGo(n); uaSpeak(n); };
 
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 </script>

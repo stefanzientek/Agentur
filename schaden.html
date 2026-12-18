@@ -108,6 +108,7 @@
 <body>
 
 <header>
+  <a href="./" style="color:#fff;text-decoration:none;font-size:15px;display:inline-block;margin-bottom:10px">← Zurück zur App</a>
   <div class="klein" id="agName">Versicherungsagentur</div>
   <h1>Schaden melden</h1>
   <p>Fotos und Videos machen, kurz beschreiben, absenden. Wir kümmern uns um den Rest.</p>
@@ -213,9 +214,9 @@
 const AGENTUR = {
   name:     'Versicherungsagentur Stefan Zientek',
   ort:      'Bad Driburg',
-  whatsapp: '491700000000',          // Büro-Handy, nur Ziffern mit 49 vorne, ohne +, ohne 0
-  telefon:  '05253 000000',          // Festnetz fürs Büro
-  email:    'info@example.de'        // Büro-Mail
+  whatsapp: '4915256503942',          // Büro-Handy, nur Ziffern mit 49 vorne, ohne +, ohne 0
+  telefon:  '05253 98990',          // Festnetz fürs Büro
+  email:    'zientek@provinzial.de'        // Büro-Mail
 };
 /* ======================================================================== */
 
@@ -527,7 +528,7 @@ function heuteSetzen(){
 /* ---------- Start ---------- */
 (async function(){
   $('agName').textContent = AGENTUR.name+' · '+AGENTUR.ort;
-  $('fussText').innerHTML = esc(AGENTUR.name)+'<br>Tel. '+esc(AGENTUR.telefon);
+  $('fussText').innerHTML = esc(AGENTUR.name)+'<br><a href="tel:+49525398990">Tel. '+esc(AGENTUR.telefon)+'</a>';
   chipsBauen();
   textLaden();
   heuteSetzen();

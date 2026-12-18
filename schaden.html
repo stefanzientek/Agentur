@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f3d56">
-<title>Schaden melden – Versicherungsagentur Stefan Zientek</title>
+<title>Sachschaden melden – Versicherungsagentur Stefan Zientek</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
 <style>
   :root{
@@ -110,7 +110,7 @@
 <header>
   <a href="./" style="color:#fff;text-decoration:none;font-size:15px;display:inline-block;margin-bottom:10px">← Zurück zur App</a>
   <div class="klein" id="agName">Versicherungsagentur</div>
-  <h1>Schaden melden</h1>
+  <h1>Sachschaden melden</h1>
   <p>Fotos und Videos machen, kurz beschreiben, absenden. Wir kümmern uns um den Rest.</p>
 </header>
 
@@ -132,7 +132,7 @@
   <!-- 2 Fotos -->
   <section class="karte">
     <h2><span class="nr">2</span> Fotos &amp; Videos</h2>
-    <p class="hinweis">Erst ein Übersichtsbild vom ganzen Raum oder Fahrzeug, dann Nahaufnahmen vom Schaden und von der Ursache.
+    <p class="hinweis">Erst ein Übersichtsbild vom ganzen Raum oder Gebäude, dann Nahaufnahmen vom Schaden und von der Ursache.
       Ein kurzes Video (30–60 Sek.) mit Erklärung hilft oft sehr.</p>
     <div class="knoepfe">
       <button class="btn btn-blau" onclick="document.getElementById('inFoto').click()">📷 Foto</button>
@@ -174,7 +174,7 @@
     <input type="text" id="name" autocomplete="name">
     <div class="zeile">
       <div><label for="telefon">Telefon</label><input type="tel" id="telefon" autocomplete="tel"></div>
-      <div><label for="vsnr">Vers.-Nr. / Kennz.</label><input type="text" id="vsnr" placeholder="falls bekannt"></div>
+      <div><label for="vsnr">Vers.-Nr.</label><input type="text" id="vsnr" placeholder="falls bekannt"></div>
     </div>
     <label for="email">E-Mail (optional)</label>
     <input type="email" id="email" autocomplete="email">
@@ -226,7 +226,6 @@ const ARTEN = [
   {id:'feuer',  icon:'🔥', name:'Feuer / Rauch', tipps:['Zuerst 112, Raum erst betreten, wenn sicher','Brandstelle und Ruß in allen Räumen fotografieren','Verbrannte Gegenstände aufbewahren']},
   {id:'einbruch',icon:'🔓',name:'Einbruch / Diebstahl', tipps:['Sofort Polizei (110) – Aktenzeichen notieren','Aufbruchspuren an Türen und Fenstern fotografieren','Liste der gestohlenen Sachen mit Kaufbelegen','Spuren nicht verwischen, bis die Polizei da war']},
   {id:'glas',   icon:'🪟', name:'Glasbruch', tipps:['Bruchstelle nah und aus Entfernung','Größe der Scheibe (Maßband ins Bild)','Notverglasung ist erlaubt']},
-  {id:'kfz',    icon:'🚗', name:'Auto / Unfall', tipps:['Unfallstelle sichern, Warnweste, Warndreieck','Beide Kennzeichen und Fahrzeugpositionen fotografieren','Schäden an allen beteiligten Fahrzeugen','Namen, Anschrift, Versicherung des Unfallgegners notieren']},
   {id:'haft',   icon:'🤝', name:'Haftpflicht', tipps:['Beschädigte Sache des anderen fotografieren','Name und Kontakt des Geschädigten notieren','Keine Zusage machen, dass Sie den Schaden bezahlen – das prüfen wir']},
   {id:'sonst',  icon:'📋', name:'Sonstiges', tipps:['Übersicht und Details fotografieren','Kaufbelege oder Rechnungen abfotografieren']}
 ];
@@ -404,7 +403,7 @@ function meldungstext(){
   z.push('Name: '+($('name').value||'–'));
   z.push('Telefon: '+($('telefon').value||'–'));
   if($('email').value) z.push('E-Mail: '+$('email').value);
-  if($('vsnr').value) z.push('Vers.-Nr./Kennzeichen: '+$('vsnr').value);
+  if($('vsnr').value) z.push('Vers.-Nr.: '+$('vsnr').value);
   if(medien.length){
     const f=medien.filter(m=>m.typ==='foto').length;
     z.push('');
@@ -480,7 +479,7 @@ function druck(){
     ['Name', $('name').value||'–'],
     ['Telefon', $('telefon').value||'–'],
     ['E-Mail', $('email').value||'–'],
-    ['Vers.-Nr. / Kennzeichen', $('vsnr').value||'–']
+    ['Vers.-Nr.', $('vsnr').value||'–']
   ];
   const fotos = medien.filter(m=>m.typ==='foto');
   const videos = medien.filter(m=>m.typ==='video');

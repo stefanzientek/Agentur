@@ -117,6 +117,7 @@
   nav button .i{font-size:0;line-height:0}
   nav button .i svg{width:22px;height:22px}
   .imp p{margin:0 0 10px;font-size:14px;line-height:1.5}.imp a{color:var(--brand2)}
+  .sbtn{margin:0 0 12px;text-align:left;padding:14px 16px}.sbtn .st1{display:block;font-size:17px}.sbtn .st2{display:block;font-size:13px;font-weight:400;opacity:.9;margin-top:2px}
 </style>
 </head>
 <body>
@@ -166,8 +167,8 @@
     <div class="row"><a class="btn" style="background:var(--bad)" href="tel:112">112</a><a class="btn alt" href="tel:110">110</a></div>
   </div>
   <button class="btn alt" style="margin:0 0 12px" onclick="go('ordner')">📁 Mein Notfall-Ordner: Pannenhilfe &amp; Vertragsnummern</button>
-  <button class="btn" style="background:var(--bad);font-size:17px;margin:0 0 12px" onclick="uaStart()">🚗💥 Unfall-Assistent starten</button>
-  <a class="btn" style="background:var(--brand);font-size:17px;margin:0 0 12px" href="schaden.html">📷🎥 Schaden mit Fotos &amp; Videos melden</a>
+  <button class="btn sbtn" style="background:var(--bad)" onclick="uaStart()"><span class="st1">Kfz-Schaden melden</span><span class="st2">Unfall-Assistent – Schritt für Schritt direkt vor Ort</span></button>
+  <a class="btn sbtn" style="background:var(--brand)" href="schaden.html"><span class="st1">Sachschaden melden</span><span class="st2">Wasser, Sturm, Feuer, Einbruch, Glas – mit Fotos &amp; Videos</span></a>
   <div class="card wiz" id="ua" style="display:none">
     <div class="row" style="margin-bottom:10px">
       <button class="btn alt" style="margin:0;padding:10px" id="uaVoice" onclick="uaToggleVoice()">🔊 Vorlesen: an</button>

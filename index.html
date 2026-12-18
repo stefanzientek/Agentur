@@ -88,6 +88,16 @@
 
   .fs{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
   .fs button{width:38px;height:32px;border-radius:10px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.15);color:#fff;font-weight:800;font-size:15px}
+
+  .vrow{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+  .vrow:last-child{border:0}
+  .vrow .ic{font-size:24px;line-height:1}
+  .vrow .tx{flex:1;min-width:0}
+  .vrow .tx b{display:block}
+  .vrow .tx span{display:block;color:var(--muted);font-size:14px;word-break:break-word}
+  .vrow .act{display:flex;flex-direction:column;gap:6px}
+  .vrow .act a,.vrow .act button{border:0;border-radius:9px;padding:8px 10px;font-size:14px;font-weight:600;text-decoration:none;text-align:center}
+  .vrow .act a{background:#1f9d55;color:#fff}.vrow .act button{background:var(--accent);color:var(--brand)}
 </style>
 </head>
 <body>
@@ -110,6 +120,7 @@
     <button class="tile" onclick="go('vorsorge');seg('bav')"><span class="i">🏢</span>Betriebsrente (bAV)</button>
     <button class="tile" onclick="go('vorsorge');seg('check')"><span class="i">✅</span>Vorsorge-Check</button>
     <button class="tile" onclick="go('sach')"><span class="i">🏡</span>Haus &amp; Auto-Check</button>
+    <button class="tile" onclick="go('ordner')"><span class="i">📁</span>Mein Notfall-Ordner</button>
     <button class="tile" onclick="go('kontakt')"><span class="i">📞</span>Kontakt &amp; Termin</button>
   </div>
   <div class="card" style="margin-top:12px">
@@ -135,6 +146,7 @@
     <span class="muted">Polizei: 110</span>
     <div class="row"><a class="btn" style="background:var(--bad)" href="tel:112">112</a><a class="btn alt" href="tel:110">110</a></div>
   </div>
+  <button class="btn alt" style="margin:0 0 12px" onclick="go('ordner')">📁 Mein Notfall-Ordner: Pannenhilfe &amp; Vertragsnummern</button>
   <button class="btn" style="background:var(--bad);font-size:17px;margin:0 0 12px" onclick="uaStart()">🚗💥 Unfall-Assistent starten</button>
   <div class="card wiz" id="ua" style="display:none">
     <div class="row" style="margin-bottom:10px">
@@ -308,6 +320,34 @@
   </div>
 
   <p class="note"><b>Unverbindliche Orientierung, keine Beratung.</b> Ob und wie Sie versichert sind, steht in Ihren Vertragsunterlagen – wir schauen gern gemeinsam drauf.</p>
+</section>
+
+<!-- NOTFALL-ORDNER -->
+<section class="view" id="v-ordner">
+  <h2>Mein Notfall-Ordner</h2>
+  <div class="card" style="background:var(--accent);border-color:#c9dbe3">
+    <b>🔒 Nur auf Ihrem Handy</b>
+    <p class="muted" style="margin:4px 0 0">Was Sie hier eintragen, wird nur auf diesem Gerät gespeichert. Es geht nicht ins Internet und auch nicht an uns.</p>
+  </div>
+  <div class="card">
+    <h3>Meine Versicherungen</h3>
+    <div id="oList"></div>
+    <button class="btn" id="oAddBtn" onclick="oForm()">+ Versicherung hinzufügen</button>
+  </div>
+  <div class="card" id="oFormCard" style="display:none">
+    <h3 id="oFormTitle">Versicherung hinzufügen</h3>
+    <label>Art</label>
+    <select id="oArt"><option>Kfz</option><option>Privathaftpflicht</option><option>Hausrat</option><option>Wohngebäude</option><option>Rechtsschutz</option><option>Unfall</option><option>Berufsunfähigkeit</option><option>Leben / Rente</option><option>Kranken / Zusatz</option><option>Reise</option><option>Tier</option><option>Sonstige</option></select>
+    <label>Versicherer</label><input id="oGes" autocomplete="off">
+    <label>Vertragsnummer</label><input id="oNr" autocomplete="off">
+    <label>Notruf- / Schadennummer (z. B. Pannenhilfe)</label><input id="oTel" type="tel" autocomplete="off" placeholder="steht meist auf Karte oder Schein">
+    <label>Notiz (z. B. Kennzeichen, Selbstbeteiligung)</label><input id="oNote" autocomplete="off">
+    <div class="row">
+      <button class="btn alt" onclick="oCancel()">Abbrechen</button>
+      <button class="btn" onclick="oSave()">Speichern</button>
+    </div>
+  </div>
+  <p class="note">Tipp: Die Nummern stehen meist auf Ihrem Versicherungsschein oder der grünen Karte. Wir helfen gern beim Ausfüllen. Wenn Sie die Browserdaten oder die App löschen, sind auch die Einträge weg.</p>
 </section>
 
 <!-- KONTAKT -->
@@ -814,6 +854,39 @@ try{ fsI=Math.min(FS.length-1,Math.max(0,parseInt(localStorage.getItem("fs")||"0
 function fsApply(){ document.querySelector("main").style.zoom=FS[fsI]; }
 function fsSet(d){ fsI=Math.min(FS.length-1,Math.max(0,fsI+d)); fsApply(); try{localStorage.setItem("fs",fsI);}catch(e){} }
 fsApply();
+
+/* ---------- Notfall-Ordner (nur lokal) ---------- */
+const O_IC={"Kfz":"🚗","Privathaftpflicht":"🛡️","Hausrat":"🛋️","Wohngebäude":"🏠","Rechtsschutz":"⚖️","Unfall":"🩹","Berufsunfähigkeit":"💼","Leben / Rente":"🌱","Kranken / Zusatz":"🏥","Reise":"✈️","Tier":"🐾","Sonstige":"📄"};
+let O=[], oEdit=-1, oMem=false;
+function oLoad(){ try{ O=JSON.parse(localStorage.getItem("ordner")||"[]"); }catch(e){ O=[]; oMem=true; } }
+function oStore(){ try{ localStorage.setItem("ordner",JSON.stringify(O)); }catch(e){ oMem=true; } }
+const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function oRender(){
+  if(!O.length){ $("oList").innerHTML=`<p class="muted">Noch nichts eingetragen. Legen Sie z. B. Ihre Kfz-Versicherung mit der Pannenhilfe-Nummer an – dann haben Sie sie nachts an der Autobahn mit einem Tipp.</p>`; }
+  else $("oList").innerHTML=O.map((x,i)=>`<div class="vrow"><div class="ic">${O_IC[x.art]||"📄"}</div>
+    <div class="tx"><b>${esc(x.art)}${x.ges?" · "+esc(x.ges):""}</b>${x.nr?`<span>Nr. ${esc(x.nr)}</span>`:""}${x.note?`<span>${esc(x.note)}</span>`:""}</div>
+    <div class="act">${x.tel?`<a href="tel:${esc(x.tel.replace(/[^\d+]/g,""))}">📞 Anrufen</a>`:""}<button onclick="oForm(${i})">Ändern</button></div></div>`).join("");
+  if(oMem) $("oList").innerHTML+=`<p class="note" style="color:var(--bad)">Speichern ist auf diesem Gerät gerade nicht möglich – die Einträge gehen beim Schließen verloren.</p>`;
+}
+function oForm(i){
+  oEdit = (typeof i==="number") ? i : -1;
+  const x = oEdit>=0 ? O[oEdit] : {art:"Kfz",ges:"",nr:"",tel:"",note:""};
+  $("oArt").value=x.art; $("oGes").value=x.ges; $("oNr").value=x.nr; $("oTel").value=x.tel; $("oNote").value=x.note;
+  $("oFormTitle").textContent = oEdit>=0 ? "Eintrag ändern" : "Versicherung hinzufügen";
+  $("oFormCard").style.display="block"; $("oAddBtn").style.display="none";
+  let del=$("oDel");
+  if(oEdit>=0 && !del){ del=document.createElement("button"); del.id="oDel"; del.className="btn alt"; del.style.color="var(--bad)"; del.textContent="Eintrag löschen"; del.onclick=oDelete; $("oFormCard").appendChild(del); }
+  if(del) del.style.display = oEdit>=0 ? "block" : "none";
+  $("oFormCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function oCancel(){ $("oFormCard").style.display="none"; $("oAddBtn").style.display="block"; }
+function oSave(){
+  const x={art:$("oArt").value,ges:$("oGes").value.trim(),nr:$("oNr").value.trim(),tel:$("oTel").value.trim(),note:$("oNote").value.trim()};
+  if(oEdit>=0) O[oEdit]=x; else O.push(x);
+  oStore(); oRender(); oCancel();
+}
+function oDelete(){ if(oEdit<0) return; if(!confirm("Diesen Eintrag wirklich löschen?")) return; O.splice(oEdit,1); oStore(); oRender(); oCancel(); }
+oLoad(); oRender();
 
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 </script>

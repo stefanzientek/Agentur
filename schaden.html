@@ -167,6 +167,18 @@
     </div>
   </section>
 
+  <!-- Geschädigter (nur Haftpflicht) -->
+  <section class="karte" id="gesBox" style="display:none">
+    <h2><span class="nr">!</span> Wer wurde geschädigt?</h2>
+    <p class="hinweis">Bitte keine Schuld anerkennen und keine Zahlung zusagen – das prüfen wir für Sie.</p>
+    <label for="gName">Name des Geschädigten</label>
+    <input type="text" id="gName">
+    <label for="gKontakt">Telefon oder Adresse des Geschädigten</label>
+    <input type="text" id="gKontakt">
+    <label for="gSache">Was wurde beschädigt bzw. ist passiert?</label>
+    <input type="text" id="gSache" placeholder="z. B. Handy runtergefallen, Wasserschaden beim Nachbarn">
+  </section>
+
   <!-- 4 Kontakt -->
   <section class="karte">
     <h2><span class="nr">4</span> Ihre Kontaktdaten</h2>
@@ -226,11 +238,16 @@ const ARTEN = [
   {id:'feuer',  icon:'🔥', name:'Feuer / Rauch', tipps:['Zuerst 112, Raum erst betreten, wenn sicher','Brandstelle und Ruß in allen Räumen fotografieren','Verbrannte Gegenstände aufbewahren']},
   {id:'einbruch',icon:'🔓',name:'Einbruch / Diebstahl', tipps:['Sofort Polizei (110) – Aktenzeichen notieren','Aufbruchspuren an Türen und Fenstern fotografieren','Liste der gestohlenen Sachen mit Kaufbelegen','Spuren nicht verwischen, bis die Polizei da war']},
   {id:'glas',   icon:'🪟', name:'Glasbruch', tipps:['Bruchstelle nah und aus Entfernung','Größe der Scheibe (Maßband ins Bild)','Notverglasung ist erlaubt']},
-  {id:'haft',   icon:'🤝', name:'Haftpflicht', tipps:['Beschädigte Sache des anderen fotografieren','Name und Kontakt des Geschädigten notieren','Keine Zusage machen, dass Sie den Schaden bezahlen – das prüfen wir']},
   {id:'sonst',  icon:'📋', name:'Sonstiges', tipps:['Übersicht und Details fotografieren','Kaufbelege oder Rechnungen abfotografieren']}
 ];
-const FELDER = ['datum','uhrzeit','ort','beschreibung','aktenzeichen','name','telefon','vsnr','email'];
-const SPEICHER = 'schaden-entwurf-v1';
+const HAFT = new URLSearchParams(location.search).get('art')==='haft';
+if(HAFT){
+  ARTEN.length=0;
+  ARTEN.push({id:'haft', icon:'🤝', name:'Haftpflichtschaden', tipps:['Beschädigte Sache des anderen fotografieren – Übersicht und Nahaufnahme','Name und Kontakt des Geschädigten notieren','Keine Schuld anerkennen und keine Zahlung zusagen – das prüfen wir','Beschädigte Sachen nicht wegwerfen, bis die Versicherung entschieden hat']});
+  document.title='Haftpflichtschaden melden – '+document.title.split(' – ').pop();
+}
+const FELDER = ['datum','uhrzeit','ort','beschreibung','aktenzeichen','name','telefon','vsnr','email','gName','gKontakt','gSache'];
+const SPEICHER = HAFT ? 'schaden-haft-v1' : 'schaden-entwurf-v1';
 
 let art = '';
 let medien = [];   // {id, typ:'foto'|'video', blob, name, zeit, notiz, url}
@@ -249,7 +266,7 @@ function esc(s){ return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&l
 function dbOeffnen(){
   return new Promise(res=>{
     try{
-      const r = indexedDB.open('schadenApp',1);
+      const r = indexedDB.open(HAFT?'schadenAppHaft':'schadenApp',1);
       r.onupgradeneeded = ()=> r.result.createObjectStore('medien',{keyPath:'id'});
       r.onsuccess = ()=>{ db=r.result; res(); };
       r.onerror = ()=> res();
@@ -400,6 +417,7 @@ function meldungstext(){
   z.push($('beschreibung').value||'–');
   z.push('');
   if($('polizei').checked) z.push('Polizei informiert: ja'+($('aktenzeichen').value?' (Az. '+$('aktenzeichen').value+')':''));
+  if(HAFT){ z.push('Geschädigter: '+($('gName').value||'–')+($('gKontakt').value?', '+$('gKontakt').value:'')); if($('gSache').value) z.push('Beschädigt: '+$('gSache').value); z.push(''); }
   z.push('Name: '+($('name').value||'–'));
   z.push('Telefon: '+($('telefon').value||'–'));
   if($('email').value) z.push('E-Mail: '+$('email').value);
@@ -476,6 +494,7 @@ function druck(){
     ['Schadenort', $('ort').value||'–'],
     ['Beschreibung', $('beschreibung').value||'–'],
     ['Polizei', $('polizei').checked?('ja '+($('aktenzeichen').value?'(Az. '+$('aktenzeichen').value+')':'')):'nein'],
+    ...(HAFT?[['Geschädigter', ($('gName').value||'–')+($('gKontakt').value?', '+$('gKontakt').value:'')],['Beschädigt', $('gSache').value||'–']]:[]),
     ['Name', $('name').value||'–'],
     ['Telefon', $('telefon').value||'–'],
     ['E-Mail', $('email').value||'–'],
@@ -528,7 +547,14 @@ function heuteSetzen(){
 (async function(){
   $('agName').textContent = AGENTUR.name+' · '+AGENTUR.ort;
   $('fussText').innerHTML = esc(AGENTUR.name)+'<br><a href="tel:+49525398990">Tel. '+esc(AGENTUR.telefon)+'</a>';
+  if(HAFT){
+    document.querySelector('header h1').textContent='Haftpflichtschaden melden';
+    document.querySelector('header p').textContent='Sie haben etwas bei jemand anderem beschädigt? Fotos machen, kurz beschreiben, absenden.';
+    $('gesBox').style.display='block';
+    $('chips').style.display='none'; $('chips').previousElementSibling.textContent='Darauf sollten Sie jetzt achten:';
+  }
   chipsBauen();
+  if(HAFT && !art) waehleArt('haft',true);
   textLaden();
   heuteSetzen();
   $('azBox').style.display = $('polizei').checked?'block':'none';

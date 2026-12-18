@@ -120,6 +120,7 @@
     <button class="tile" onclick="go('vorsorge');seg('bav')"><span class="i">🏢</span>Betriebsrente (bAV)</button>
     <button class="tile" onclick="go('vorsorge');seg('check')"><span class="i">✅</span>Vorsorge-Check</button>
     <button class="tile" onclick="go('sach')"><span class="i">🏡</span>Haus &amp; Auto-Check</button>
+    <button class="tile" onclick="go('gewerbe')"><span class="i">🏭</span>Gewerbe-Check</button>
     <button class="tile" onclick="go('ordner')"><span class="i">📁</span>Mein Notfall-Ordner</button>
     <button class="tile" onclick="go('kontakt')"><span class="i">📞</span>Kontakt &amp; Termin</button>
   </div>
@@ -323,6 +324,43 @@
   <p class="note"><b>Unverbindliche Orientierung, keine Beratung.</b> Ob und wie Sie versichert sind, steht in Ihren Vertragsunterlagen – wir schauen gern gemeinsam drauf.</p>
 </section>
 
+<!-- GEWERBE -->
+<section class="view" id="v-gewerbe">
+  <h2>Gewerbe-Check</h2>
+  <p class="muted">Für Selbstständige, Handwerker, Händler und Betriebe: Wo hat Ihr Betrieb Lücken? Dauert etwa 2 Minuten.</p>
+  <div class="card">
+    <label>Ihre Branche</label>
+    <select id="gBr">
+      <option value="handel">Handel / Laden</option>
+      <option value="handwerk">Handwerk / Bau</option>
+      <option value="gastro">Gastronomie / Hotel</option>
+      <option value="buero">Büro / Dienstleistung</option>
+      <option value="praxis">Praxis / Heilberuf</option>
+      <option value="prod">Produktion / Werkstatt</option>
+    </select>
+    <label>Gehört Ihnen das Betriebsgebäude?</label>
+    <select id="gEig"><option value="0">Nein, gemietet</option><option value="1">Ja, eigenes Gebäude</option></select>
+    <label>Mitarbeiter (ohne Sie)</label>
+    <input id="gMa" type="number" inputmode="numeric" value="3" min="0">
+  </div>
+  <div class="card">
+    <h3>Wie ist Ihr Betrieb abgesichert?</h3>
+    <div id="gQs"></div>
+    <div class="result" id="gOut"></div>
+  </div>
+  <div class="card">
+    <h3>Was kostet es, wenn Ihr Betrieb stillsteht?</h3>
+    <p class="muted">Nach einem Brand oder Wasserschaden ist ein Betrieb oft monatelang zu. Miete, Löhne und Leasing laufen weiter, aber es kommt kein Geld rein.</p>
+    <label>Laufende Kosten im Monat (€, Miete, Löhne, Leasing …)</label><input id="gFix" type="number" inputmode="decimal" value="15000">
+    <label>Gewinn im Monat (€, ungefähr)</label><input id="gGew" type="number" inputmode="decimal" value="5000">
+    <label>Wie lange wäre der Betrieb zu?</label>
+    <select id="gMon"><option value="3">3 Monate</option><option value="6" selected>6 Monate</option><option value="12">12 Monate</option></select>
+    <div class="result" id="gBuOut"></div>
+  </div>
+  <a class="btn wa" id="gSend">📅 Ergebnis besprechen &amp; Termin vereinbaren</a>
+  <p class="note"><b>Unverbindliche Orientierung, keine Beratung.</b> Welcher Schutz für Ihren Betrieb passt, klären wir am besten bei einem Termin vor Ort.</p>
+</section>
+
 <!-- NOTFALL-ORDNER -->
 <section class="view" id="v-ordner">
   <h2>Mein Notfall-Ordner</h2>
@@ -369,7 +407,7 @@
   <div class="card">
     <h3>Termin anfragen</h3>
     <label>Worum geht es?</label>
-    <select id="tThema"><option>Vorsorge / Rente</option><option>Betriebsrente (bAV)</option><option>Kfz</option><option>Haus &amp; Wohnung</option><option>Schaden</option><option>Sonstiges</option></select>
+    <select id="tThema"><option>Vorsorge / Rente</option><option>Betriebsrente (bAV)</option><option>Kfz</option><option>Haus &amp; Wohnung</option><option>Gewerbe / Betrieb</option><option>Schaden</option><option>Sonstiges</option></select>
     <label>Wann passt es Ihnen?</label>
     <select id="tZeit"><option>vormittags</option><option>nachmittags</option><option>abends</option><option>egal</option></select>
     <a class="btn wa" id="tSend">Termin per WhatsApp anfragen</a>
@@ -654,6 +692,52 @@ $("vSend").onclick = e => {
   location.href = wa("Hallo, ich habe den Vorsorge-Rechner ausprobiert und würde das Ergebnis gern besprechen.\n" + s);
 };
 calc();
+/* ---------- Gewerbe ---------- */
+const GQ=[
+  {k:"bhv",t:"Betriebshaftpflicht",q:"Ich habe eine Betriebshaftpflicht.",w:3,hint:"Schützt, wenn Kunden, Lieferanten oder fremdes Eigentum zu Schaden kommen"},
+  {k:"inv",t:"Inhalt / Inventar",q:"Meine Einrichtung, Maschinen und Waren sind versichert (Inhalt / Inventar).",w:3,hint:"Feuer, Einbruch, Leitungswasser, Sturm"},
+  {k:"bu",t:"Betriebsunterbrechung (Ertragsausfall)",q:"Mein Ertragsausfall ist abgesichert, wenn der Betrieb nach einem Schaden stillsteht.",w:3,hint:"Betriebsunterbrechung"},
+  {k:"geb",t:"Gebäudeversicherung",q:"Mein Betriebsgebäude ist versichert.",w:3,only:"eig"},
+  {k:"el",t:"Elementarschutz (Starkregen, Hochwasser)",q:"Auch Starkregen und Hochwasser sind für meinen Betrieb versichert.",w:2,hint:"Elementarschutz"},
+  {k:"sum",t:"Versicherungssummen prüfen",q:"Die Versicherungssummen wurden in den letzten 3 Jahren geprüft.",w:2,hint:"Preise für Maschinen und Bau sind stark gestiegen"},
+  {k:"cyber",t:"Cyber-Versicherung",q:"Mein Betrieb ist gegen Hackerangriffe abgesichert.",w:2,hint:"Cyber-Versicherung"},
+  {k:"rs",t:"Firmen-Rechtsschutz",q:"Ich habe einen Firmen-Rechtsschutz.",w:1,hint:"Streit mit Kunden, Vermietern oder Mitarbeitern"},
+  {k:"bav",t:"Betriebsrente für Mitarbeiter",q:"Ich biete meinen Mitarbeitern eine Betriebsrente an.",w:1,only:"ma"}
+];
+const GTIPP={
+  handel:"Für Händler oft wichtig: Glasbruch für Schaufenster und Ware auf dem Transport.",
+  handwerk:"Für Handwerker oft wichtig: Schäden an der Sache, an der Sie gerade arbeiten, und Werkzeug im Auto oder auf der Baustelle.",
+  gastro:"Für Gastronomen oft wichtig: Verderb von Kühlware und Schließung durch das Gesundheitsamt.",
+  buero:"Für Büros oft wichtig: Elektronik-Versicherung für Computer und Daten sowie Vermögensschäden durch Beratungsfehler.",
+  praxis:"Für Praxen oft wichtig: Berufshaftpflicht und Absicherung teurer Medizingeräte.",
+  prod:"Für Produktion oft wichtig: Maschinenbruch und Ausfall bei Lieferanten."
+};
+const GA={};
+function gAktiv(){ const eig=$("gEig").value==="1", ma=num("gMa")>0; return GQ.filter(x=>!x.only||(x.only==="eig"&&eig)||(x.only==="ma"&&ma)); }
+function gBau(){
+  $("gQs").innerHTML=gAktiv().map(x=>`<div class="q"><div>${x.q}${x.hint?`<div class="muted" style="font-size:12.5px">${x.hint}</div>`:""}</div><div class="yn"><button data-k="${x.k}" data-a="1" class="${x.k in GA?(GA[x.k]?"y":""):""}">Ja</button><button data-k="${x.k}" data-a="0" class="${x.k in GA?(GA[x.k]?"":"n"):""}">Nein</button></div></div>`).join("");
+  document.querySelectorAll("#gQs .yn button").forEach(b=>b.onclick=()=>{GA[b.dataset.k]=b.dataset.a==="1";b.parentNode.querySelectorAll("button").forEach(x=>x.className="");b.className=b.dataset.a==="1"?"y":"n";gCalc();});
+  gCalc();
+}
+let sumG="";
+function gCalc(){
+  const qs=gAktiv(), done=qs.filter(x=>x.k in GA), off=done.filter(x=>!GA[x.k]);
+  const tipp=`<p class="note" style="margin-top:12px">💡 ${GTIPP[$("gBr").value]}</p>`;
+  if(!done.length){ $("gOut").innerHTML=`<span class="muted">Ihr Ergebnis erscheint hier.</span>`+tipp; }
+  else{
+    const g=off.some(x=>x.w>=3)?["var(--bad)","Wichtige Lücken – ein Schaden könnte Ihren Betrieb gefährden."]:off.length?["var(--warn)","Gute Basis, ein paar Punkte sind offen."]:["var(--ok)","Sehr gut aufgestellt! Ein Check alle 1–2 Jahre lohnt trotzdem."];
+    $("gOut").innerHTML=`<div class="amp"><span class="dot" style="width:22px;height:22px;background:${g[0]}"></span><b>${g[1]}</b></div>`+
+      off.map(x=>`<div class="amp"><span class="dot" style="background:${x.w>=3?"var(--bad)":x.w==2?"var(--warn)":"#8a9aa6"}"></span><span>Offen: ${x.t}</span></div>`).join("")+tipp;
+  }
+  const fix=num("gFix"), gew=num("gGew"), m=num("gMon"), sum=(fix+gew)*m;
+  $("gBuOut").innerHTML=`<div class="muted">So viel fehlt Ihnen in ${m} Monaten</div><div class="kpi" style="color:var(--bad)">${eur(sum)}</div><p style="margin:6px 0 0">Eine Betriebsunterbrechungs-Versicherung zahlt in dieser Zeit die laufenden Kosten und den entgangenen Gewinn.</p>`;
+  const br=$("gBr").options[$("gBr").selectedIndex].text;
+  sumG=`Gewerbe-Check: ${br}, ${$("gEig").value==="1"?"eigenes Gebäude":"gemietet"}, ${num("gMa")} Mitarbeiter\nOffen: ${off.length?off.map(x=>x.t).join(", "):(done.length?"nichts":"noch nicht ausgefüllt")}\nStillstand ${m} Monate ≈ ${eur(sum)}`;
+}
+["gBr","gEig","gMa"].forEach(i=>$(i).addEventListener("input",gBau));
+["gFix","gGew","gMon"].forEach(i=>$(i).addEventListener("input",gCalc));
+$("gSend").onclick=e=>{e.preventDefault();location.href=wa("Hallo, ich habe den Gewerbe-Check gemacht und würde gern einen Termin vereinbaren.\n"+sumG);};
+gBau();
 /* ---------- Haus & Auto ---------- */
 let hCur="hausrat";
 function segH(k){

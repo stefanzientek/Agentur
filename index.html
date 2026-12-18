@@ -116,6 +116,7 @@
   .tile:active{transform:scale(.98)}
   nav button .i{font-size:0;line-height:0}
   nav button .i svg{width:22px;height:22px}
+  .imp p{margin:0 0 10px;font-size:14px;line-height:1.5}.imp a{color:var(--brand2)}
 </style>
 </head>
 <body>
@@ -153,6 +154,7 @@
     <a class="btn alt" id="gBtn" target="_blank" rel="noopener">Bei Google bewerten</a>
     <a class="btn alt" id="shareBtn" href="#">App an Freunde weiterempfehlen</a>
   </div>
+  <p style="text-align:center;margin:18px 0 4px"><button class="linkbtn" onclick="go('impressum')">Impressum &amp; Datenschutz</button></p>
 </section>
 
 <!-- SCHADEN -->
@@ -398,6 +400,33 @@
   <p class="note"><b>Unverbindliche Orientierung, keine Beratung.</b> Welcher Schutz für Ihren Betrieb passt, klären wir am besten bei einem Termin vor Ort.</p>
 </section>
 
+<!-- IMPRESSUM -->
+<section class="view" id="v-impressum">
+  <h2>Impressum &amp; Datenschutz</h2>
+  <div class="card imp">
+    <h3>Impressum</h3>
+    <p><b>Versicherungsagentur Stefan Zientek</b><br>Inhaber: Stefan Zientek e.&nbsp;K.<br>Am Hellweg 8b<br>33014 Bad Driburg</p>
+    <p>Telefon: 05253 98990<br>E-Mail: zientek@provinzial.de</p>
+    <p><b>Handelsregister:</b> Amtsgericht Paderborn, HRA 7968</p>
+    <p><b>Gebundener Versicherungsvertreter</b> nach § 34d Abs. 7 GewO, ausschließlich tätig für die Provinzial.</p>
+    <p><b>Vermittlerregister-Nr.:</b> D-0024-QS3U8-50<br>Das Register können Sie einsehen unter <a href="https://www.vermittlerregister.info" target="_blank" rel="noopener">www.vermittlerregister.info</a> oder bei: Deutscher Industrie- und Handelskammertag (DIHK) e.&nbsp;V., Breite Straße 29, 10178 Berlin, Telefon 030 20308-0.</p>
+    <p><b>Zuständige IHK:</b> IHK Ostwestfalen zu Bielefeld, Elsa-Brändström-Straße 1–3, 33602 Bielefeld</p>
+    <p><b>Beteiligungen:</b> Es bestehen keine direkten oder indirekten Beteiligungen von über 10 % an den Stimmrechten oder am Kapital eines Versicherungsunternehmens. Ein Versicherungsunternehmen oder dessen Mutterunternehmen hält keine direkten oder indirekten Beteiligungen von über 10 % an den Stimmrechten oder am Kapital der Agentur.</p>
+    <p><b>Berufsrechtliche Regelungen:</b> § 34d Gewerbeordnung, §§ 59–68 Versicherungsvertragsgesetz, Versicherungsvermittlungsverordnung. Nachzulesen unter <a href="https://www.gesetze-im-internet.de" target="_blank" rel="noopener">www.gesetze-im-internet.de</a>.</p>
+    <p><b>Schlichtungsstellen bei Streitigkeiten:</b><br>Versicherungsombudsmann e.&nbsp;V., Postfach 08 06 32, 10006 Berlin, <a href="https://www.versicherungsombudsmann.de" target="_blank" rel="noopener">www.versicherungsombudsmann.de</a><br>Ombudsmann Private Kranken- und Pflegeversicherung, Postfach 06 02 22, 10052 Berlin, <a href="https://www.pkv-ombudsmann.de" target="_blank" rel="noopener">www.pkv-ombudsmann.de</a></p>
+  </div>
+  <div class="card imp">
+    <h3>Datenschutz</h3>
+    <p><b>Verantwortlich:</b> Stefan Zientek, Anschrift wie oben.</p>
+    <p><b>Was die App speichert:</b> Ihre Eingaben in Rechnern, Checks, im Notfall-Ordner und bei der Schadenmeldung werden nur auf Ihrem eigenen Gerät gespeichert. Sie werden nicht an uns oder an Dritte übertragen.</p>
+    <p><b>Wenn Sie uns etwas senden:</b> Erst wenn Sie selbst auf „Senden“ oder „Besprechen“ tippen, öffnet sich WhatsApp, Ihr E-Mail-Programm oder das Teilen-Menü Ihres Handys. Dann gelten die Datenschutzbestimmungen des jeweiligen Dienstes. WhatsApp ist ein Dienst der Meta-Gruppe. Wenn Sie das nicht möchten, rufen Sie uns gern an oder schreiben Sie eine E-Mail. Ihre Angaben nutzen wir nur zur Bearbeitung Ihres Anliegens.</p>
+    <p><b>Standort:</b> Den Standort fragt die App nur, wenn Sie es selbst auslösen, etwa für die Unwetterwarnung oder eine Schadenmeldung. Für die Wetterwarnung wird Ihr ungefährer Standort an den Dienst Bright Sky übermittelt, der die offiziellen Warnungen des Deutschen Wetterdienstes bereitstellt.</p>
+    <p><b>Bereitstellung:</b> Die App wird über GitHub Pages (GitHub Inc., USA) ausgeliefert. Dabei verarbeitet GitHub technisch notwendige Daten wie Ihre IP-Adresse.</p>
+    <p><b>Ihre Rechte:</b> Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung Ihrer Daten sowie ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde, z.&nbsp;B. der Landesbeauftragten für Datenschutz und Informationsfreiheit NRW.</p>
+  </div>
+  <button class="btn alt" onclick="go('start')">Zurück zur Startseite</button>
+</section>
+
 <!-- NOTFALL-ORDNER -->
 <section class="view" id="v-ordner">
   <h2>Mein Notfall-Ordner</h2>
@@ -449,7 +478,7 @@
     <select id="tZeit"><option>vormittags</option><option>nachmittags</option><option>abends</option><option>egal</option></select>
     <a class="btn wa" id="tSend">Termin per WhatsApp anfragen</a>
   </div>
-  <p class="note" id="kImp"></p>
+  <button class="btn alt" onclick="go('impressum')">Impressum &amp; Datenschutz</button>
 </section>
 
 </main>
@@ -516,7 +545,7 @@ $("sWa").href = $("kWa").href = wa("Hallo " + AGENTUR.inhaber.split(" ")[0] + ",
 $("kMail").href = "mailto:" + AGENTUR.email;
 $("kMap").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(AGENTUR.adresse);
 $("kZeiten").innerHTML = AGENTUR.zeiten.map(z => `<div class="line"><span>${z[0]}</span><b>${z[1]}</b></div>`).join("");
-$("kImp").textContent = AGENTUR.impressum;
+
 $("tSend").onclick = e => { e.preventDefault(); location.href = wa(`Hallo, ich hätte gern einen Termin.\nThema: ${$("tThema").value}\nAm liebsten: ${$("tZeit").value}`); };
 
 /* Navigation */

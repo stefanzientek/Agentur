@@ -136,7 +136,7 @@
     <button class="tile big" onclick="go('schaden')"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4.5"/><path d="M12 17.3v.2"/></svg></span><span class="tt">Schaden melden</span><span class="ts">Sofort-Hilfe und Meldung in wenigen Schritten</span></button>
     <button class="tile" onclick="go('sach')"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span><span class="tt">Privat-Check</span><span class="ts">Hausrat, Unwetter, Kfz</span></button>
     <button class="tile" onclick="go('gewerbe')"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18l-1.5-5h-15L3 9z"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/><path d="M3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/></svg></span><span class="tt">Gewerbe-Check</span><span class="ts">Für Betriebe und Selbstständige</span></button>
-    <button class="tile" onclick="go('vorsorge');seg('check')"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3z"/><path d="m8.8 12.2 2.2 2.2 4.3-4.4"/></svg></span><span class="tt">Vorsorge</span><span class="ts">Check, Rente, BU, Betriebsrente</span></button>
+    <button class="tile" onclick="go('vorsorge');seg('check')"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3z"/><path d="m8.8 12.2 2.2 2.2 4.3-4.4"/></svg></span><span class="tt">Vorsorge</span><span class="ts">Rente, BU, Betriebsrente, Gesundheit</span></button>
     <button class="tile" onclick="go('ordner')"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg></span><span class="tt">Notfall-Ordner</span><span class="ts">Ihre Verträge griffbereit</span></button>
     <button class="tile wide" onclick="go('kontakt')"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z"/></svg></span><span class="tt">Kontakt &amp; Termin</span><span class="ts">Anrufen, schreiben oder Termin vereinbaren</span></button>
   </div>
@@ -220,12 +220,13 @@
 
 <!-- VORSORGE -->
 <section class="view" id="v-vorsorge">
-  <h2>Vorsorge-Rechner</h2>
+  <h2>Vorsorge</h2>
   <div class="seg" id="segV">
     <button data-v="check">Check</button>
     <button class="on" data-v="rente">Rente</button>
-    <button data-v="bu">Berufsunfähig</button>
-    <button data-v="bav">Betriebsrente</button>
+    <button data-v="bu">BU</button>
+    <button data-v="bav">bAV</button>
+    <button data-v="ges">Gesundheit</button>
   </div>
 
   <!-- Rentenlücke -->
@@ -278,6 +279,16 @@
     <div class="result" id="cOut"></div>
   </div>
 
+  <div class="card vp" id="p-ges" style="display:none">
+    <h3>Bin ich gesundheitlich gut abgesichert?</h3>
+    <p class="muted">Die gesetzliche Krankenkasse zahlt vieles – aber längst nicht alles. Bei Zahnersatz, im Krankenhaus und vor allem bei Pflege bleiben oft hohe Eigenanteile.</p>
+    <div class="row">
+      <div style="flex:1"><label>Krankenversicherung</label><select id="kvArt"><option value="g">Gesetzlich</option><option value="p">Privat</option></select></div>
+      <div style="flex:1"><label>Beruf</label><select id="kvJob"><option value="an">Angestellt</option><option value="se">Selbstständig</option><option value="re">Rentner</option></select></div>
+    </div>
+    <div id="kvQs"></div>
+    <div class="result" id="kvOut"></div>
+  </div>
   <a class="btn wa" id="vSend">Ergebnis mit meinem Berater besprechen</a>
   <p class="note">Alle Berechnungen laufen nur auf Ihrem Handy. Es wird nichts gespeichert oder übertragen – erst wenn Sie selbst auf „besprechen“ tippen, öffnet sich WhatsApp mit Ihren Eckdaten, die Sie vor dem Absenden noch ändern können.<br><br>
   <b>Unverbindliche Schätzung, keine Beratung.</b> Die Ergebnisse beruhen auf vereinfachten Annahmen (siehe jeweils „Annahmen“) und ersetzen kein persönliches Beratungsgespräch.</p>
@@ -288,6 +299,7 @@
   <h2>Privat-Check</h2>
   <div class="seg" id="segH">
     <button class="on" data-h="hausrat">Hausrat</button>
+    <button data-h="geb">Wohngebäude</button>
     <button data-h="elementar">Unwetter</button>
     <button data-h="kfz">Kfz</button>
     <button data-h="rs">Rechtsschutz</button>
@@ -301,6 +313,15 @@
     <select id="hrStil"><option value="650">einfach / normal</option><option value="800" selected>gut ausgestattet</option><option value="1000">gehoben</option></select>
     <label>Aktuelle Versicherungssumme (€, steht im Versicherungsschein)</label><input id="hrVs" type="number" inputmode="decimal" placeholder="z. B. 50000">
     <div class="result" id="hrOut"></div>
+  </div>
+
+  <div class="card hp" id="h-geb" style="display:none">
+    <h3>Ist mein Haus richtig versichert?</h3>
+    <p class="muted">Die Wohngebäude­versicherung zahlt, wenn Ihr Haus selbst beschädigt wird – etwa durch Feuer, Leitungswasser, Sturm oder Hagel. Für Hausbesitzer ist sie die wichtigste Versicherung überhaupt.</p>
+    <label>Wohnen Sie im eigenen Haus oder in einer eigenen Wohnung?</label>
+    <select id="gbEig"><option value="">Bitte wählen</option><option value="1">Ja, Eigentum</option><option value="0">Nein, ich wohne zur Miete</option></select>
+    <div id="gbQs"></div>
+    <div class="result" id="gbOut"></div>
   </div>
 
   <div class="card hp" id="h-elementar" style="display:none">
@@ -699,12 +720,38 @@ function calcCheck(){
   sumCheck = "Vorsorge-Check – offen: " + (offen.length ? offen.map(x=>x.k.toUpperCase()).join(", ") : "nichts");
 }
 
+/* ---------- Gesundheit ---------- */
+const KQ=[
+  {k:"zahn",t:"Zahnzusatz",q:"Ich habe eine Zahnzusatz­versicherung.",w:2,hint:"Die Kasse zahlt bei Zahnersatz nur einen Festzuschuss – Implantate kosten schnell mehrere tausend Euro",only:"g"},
+  {k:"kh",t:"Krankenhauszusatz (Ein-/Zweibettzimmer, Chefarzt)",q:"Im Krankenhaus bin ich als Privatpatient abgesichert.",w:1,hint:"Ein- oder Zweibettzimmer, Chefarzt",only:"g"},
+  {k:"amb",t:"Ambulante Zusatzversicherung (Brille, Heilpraktiker, Vorsorge)",q:"Brille, Heilpraktiker und Vorsorge­untersuchungen sind zusätzlich versichert.",w:1,only:"g"},
+  {k:"pfl",t:"Pflegezusatz",q:"Ich habe eine private Pflege­zusatz­versicherung.",w:3,hint:"Im Pflegeheim bleibt oft ein Eigenanteil von mehreren tausend Euro im Monat"},
+  {k:"ktg",t:"Krankentagegeld",q:"Bei längerer Krankheit ist mein Einkommen abgesichert (Krankentagegeld).",w:3,hint:"Selbstständige bekommen ohne Vertrag oft gar nichts",only:"se"},
+  {k:"aus",t:"Auslandsreise-Krankenversicherung",q:"Ich habe eine Auslandsreise-Kranken­versicherung.",w:2,hint:"Ein Rücktransport kann zehntausende Euro kosten"}
+];
+const KA={};
+function kvAktiv(){ const art=$("kvArt").value, job=$("kvJob").value; return KQ.filter(x=>!x.only||(x.only==="g"&&art==="g")||(x.only==="se"&&job==="se")); }
+function kvBau(){
+  $("kvQs").innerHTML=($("kvArt").value==="p"?`<p class="note">Privat versichert: Zahn, Krankenhaus und Brille hängen von Ihrem Tarif ab – wir schauen gern gemeinsam drauf.</p>`:"")+kvAktiv().map(x=>`<div class="q"><div>${x.q}${x.hint?`<div class="muted" style="font-size:12.5px">${x.hint}</div>`:""}</div><div class="yn"><button data-k="${x.k}" data-a="1" class="${x.k in KA&&KA[x.k]?"y":""}">Ja</button><button data-k="${x.k}" data-a="0" class="${x.k in KA&&!KA[x.k]?"n":""}">Nein</button></div></div>`).join("");
+  document.querySelectorAll("#kvQs .yn button").forEach(b=>b.onclick=()=>{KA[b.dataset.k]=b.dataset.a==="1";b.parentNode.querySelectorAll("button").forEach(x=>x.className="");b.className=b.dataset.a==="1"?"y":"n";calcGes();});
+  calcGes();
+}
+let sumGes="";
+function calcGes(){
+  const qs=kvAktiv(), done=qs.filter(x=>x.k in KA), off=done.filter(x=>!KA[x.k]);
+  if(!done.length){ $("kvOut").innerHTML=`<span class="muted">Ihr Ergebnis erscheint hier.</span>`; sumGes=""; return; }
+  const g=off.some(x=>x.w>=3)?["var(--bad)","Wichtige Lücke – hier kann es schnell teuer werden."]:off.length?["var(--warn)","Gute Basis, ein paar Punkte sind offen."]:["var(--ok)","Sehr gut abgesichert!"];
+  $("kvOut").innerHTML=`<div class="amp"><span class="dot" style="width:22px;height:22px;background:${g[0]}"></span><b>${g[1]}</b></div>`+off.map(x=>`<div class="amp"><span class="dot" style="background:${x.w>=3?"var(--bad)":x.w==2?"var(--warn)":"#8a9aa6"}"></span><span>Offen: ${x.t}</span></div>`).join("");
+  sumGes=`Gesundheits-Check (${$("kvArt").value==="p"?"privat":"gesetzlich"}, ${$("kvJob").options[$("kvJob").selectedIndex].text}) – offen: `+(off.length?off.map(x=>x.t).join(", "):"nichts");
+}
+["kvArt","kvJob"].forEach(i=>$(i).addEventListener("change",kvBau));
+kvBau();
 /* ---------- Senden ---------- */
-function calc(){ if(vCur==="rente")calcRente(); if(vCur==="bu")calcBu(); if(vCur==="bav")calcBav(); if(vCur==="check")calcCheck(); }
+function calc(){ if(vCur==="rente")calcRente(); if(vCur==="bu")calcBu(); if(vCur==="bav")calcBav(); if(vCur==="check")calcCheck(); if(vCur==="ges")calcGes(); }
 document.querySelectorAll("#v-vorsorge input, #v-vorsorge select").forEach(el => el.addEventListener("input", calc));
 $("vSend").onclick = e => {
   e.preventDefault();
-  const s = {rente:sumRente, bu:sumBu, bav:sumBav, check:sumCheck}[vCur] || "";
+  const s = {rente:sumRente, bu:sumBu, bav:sumBav, check:sumCheck, ges:sumGes}[vCur] || "";
   location.href = wa("Hallo, ich habe den Vorsorge-Rechner ausprobiert und würde das Ergebnis gern besprechen.\n" + s);
 };
 calc();
@@ -833,11 +880,38 @@ function calcRs(){
   return `Rechtsschutz-Rechner: Streitwert ${eur(w)} → Kostenrisiko ca. ${eur(k1)}`;
 }
 let sumH="";
-function calcH(){ sumH = hCur==="hausrat"?calcHausrat():hCur==="elementar"?calcEl():hCur==="kfz"?calcKfz():calcRs(); }
+const GB=[
+  {k:"geb",t:"Wohngebäudeversicherung",q:"Mein Haus hat eine Wohngebäude­versicherung.",w:3},
+  {k:"gef",t:"Feuer, Leitungswasser, Sturm und Hagel",q:"Feuer, Leitungswasser, Sturm und Hagel sind alle mitversichert.",w:3,hint:"Steht im Versicherungsschein"},
+  {k:"el",t:"Elementarschutz (Starkregen, Hochwasser, Rückstau)",q:"Auch Starkregen, Hochwasser und Rückstau sind versichert.",w:3,hint:"Elementarschutz – oft nicht automatisch dabei"},
+  {k:"wert",t:"Versicherungswert prüfen",q:"Mein Haus ist zum gleitenden Neuwert versichert und Umbauten sind gemeldet.",w:2,hint:"z. B. Anbau, Dachausbau, neue Heizung"},
+  {k:"pv",t:"Photovoltaik und Wärmepumpe",q:"Photovoltaik, Wärmepumpe oder Wallbox sind mitversichert (falls vorhanden).",w:2},
+  {k:"hug",t:"Haus- und Grundbesitzer­haftpflicht",q:"Ich habe eine Haftpflicht fürs Haus bzw. sie ist in meiner Privathaftpflicht enthalten.",w:2,hint:"Wichtig z. B. bei Glatteis vor dem Haus, bei Vermietung oder Öltank"}
+];
+const GBA={};
+function gbBau(){
+  const e=$("gbEig").value;
+  if(e!=="1"){ $("gbQs").innerHTML=""; return; }
+  $("gbQs").innerHTML=GB.map(x=>`<div class="q"><div>${x.q}${x.hint?`<div class="muted" style="font-size:12.5px">${x.hint}</div>`:""}</div><div class="yn"><button data-k="${x.k}" data-a="1" class="${x.k in GBA&&GBA[x.k]?"y":""}">Ja</button><button data-k="${x.k}" data-a="0" class="${x.k in GBA&&!GBA[x.k]?"n":""}">Nein</button></div></div>`).join("");
+  document.querySelectorAll("#gbQs .yn button").forEach(b=>b.onclick=()=>{GBA[b.dataset.k]=b.dataset.a==="1";b.parentNode.querySelectorAll("button").forEach(x=>x.className="");b.className=b.dataset.a==="1"?"y":"n";calcH();});
+}
+function calcGeb(){
+  const e=$("gbEig").value;
+  if(e===""){ $("gbOut").innerHTML=`<span class="muted">Bitte zuerst oben auswählen.</span>`; return ""; }
+  if(e==="0"){ $("gbOut").innerHTML=`<b>Als Mieter brauchen Sie keine Wohngebäude­versicherung</b> – die hat Ihr Vermieter. Wichtig für Sie sind Hausrat und Privathaftpflicht. Den Hausrat können Sie im ersten Reiter prüfen.`; return "Wohngebäude: Mieter"; }
+  const done=GB.filter(x=>x.k in GBA);
+  if(!done.length){ $("gbOut").innerHTML=`<span class="muted">Ihr Ergebnis erscheint hier.</span>`; return ""; }
+  const off=done.filter(x=>!GBA[x.k]);
+  const g=off.some(x=>x.w>=3)?["var(--bad)","Wichtige Lücken – ein Schaden am Haus kann Sie sehr viel Geld kosten."]:off.length?["var(--warn)","Gute Basis, ein paar Punkte sind offen."]:["var(--ok)","Sehr gut abgesichert!"];
+  $("gbOut").innerHTML=`<div class="amp"><span class="dot" style="width:22px;height:22px;background:${g[0]}"></span><b>${g[1]}</b></div>`+off.map(x=>`<div class="amp"><span class="dot" style="background:${x.w>=3?"var(--bad)":"var(--warn)"}"></span><span>Offen: ${x.t}</span></div>`).join("");
+  return "Wohngebäude-Check – offen: "+(off.length?off.map(x=>x.t).join(", "):"nichts");
+}
+$("gbEig").addEventListener("change",()=>{gbBau();calcH();});
+function calcH(){ sumH = hCur==="hausrat"?calcHausrat():hCur==="geb"?calcGeb():hCur==="elementar"?calcEl():hCur==="kfz"?calcKfz():calcRs(); }
 document.querySelectorAll("#v-sach input, #v-sach select").forEach(el=>el.addEventListener("input",calcH));
 const hSend=document.createElement("a"); hSend.className="btn wa"; hSend.textContent="Ergebnis mit meinem Berater besprechen"; hSend.href="#";
 document.querySelector("#v-sach > p.note").before(hSend);
-hSend.onclick=e=>{e.preventDefault(); location.href=wa("Hallo, ich habe den Haus & Auto-Check ausprobiert und würde gern darüber sprechen.\n"+sumH);};
+hSend.onclick=e=>{e.preventDefault(); location.href=wa("Hallo, ich habe den Privat-Check ausprobiert und würde gern darüber sprechen.\n"+sumH);};
 calcH();
 
 /* ---------- Unwetterwarnungen (DWD über Bright Sky) ---------- */

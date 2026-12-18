@@ -170,8 +170,11 @@
       <label>Zeugen (Name, Telefon)</label><input id="uaZeug" autocomplete="off">
       <label>Was ist passiert? (kurz)</label><input id="uaWas" autocomplete="off">
       <p class="note">Bitte keine Schuld anerkennen und nichts unterschreiben, was Sie nicht verstehen.</p>
-      <button class="btn wa" onclick="uaSend()">An die Agentur senden</button>
-      <p class="note">Die Daten bleiben auf Ihrem Handy, bis Sie auf „Senden“ tippen. Dann wählen Sie selbst, an wen sie gehen.</p>
+      <label class="chk" style="align-items:flex-start;font-weight:400"><input type="checkbox" id="uaOk" style="margin-top:3px"> <span>Ich bin einverstanden, dass meine Angaben, Fotos und Standort für die Schadenbearbeitung an die Agentur übermittelt werden. Die Daten Dritter (Unfallgegner, Zeugen) gebe ich nur zu diesem Zweck weiter.</span></label>
+      <button class="btn wa" onclick="uaSend('wa')">Per WhatsApp senden</button>
+      <button class="btn alt" onclick="uaSend('mail')">✉️ Lieber per E-Mail senden</button>
+      <a class="btn alt" id="uaCall2">📞 Lieber anrufen</a>
+      <p class="note">Die Daten bleiben auf Ihrem Handy, bis Sie selbst auf „Senden“ tippen. WhatsApp ist ein Dienst von Meta. Wenn Sie das nicht möchten, nutzen Sie E-Mail oder rufen Sie uns an.</p>
     </div>
   </div>
   <div class="seg" id="segS">
@@ -761,8 +764,16 @@ function uaText(){
     (UA.pos?`Ort: https://www.google.com/maps?q=${UA.pos.lat},${UA.pos.lon}\n`:"Ort: \n")+
     `Kennzeichen Gegner: ${$("uaKz").value}\nFahrer: ${$("uaName").value}\nVersicherung Gegner: ${$("uaVers").value}\nZeugen: ${$("uaZeug").value}\nHergang: ${$("uaWas").value}\nFotos: ${UA.fotos.length}`;
 }
-async function uaSend(){
+async function uaSend(weg){
+  if(!$("uaOk").checked){ alert("Bitte bestätigen Sie zuerst das Häkchen zur Datenübermittlung – oder rufen Sie uns einfach an."); $("uaOk").focus(); return; }
   const text=uaText();
+  if(weg==="mail"){
+    if(UA.fotos.length && navigator.canShare && navigator.canShare({files:UA.fotos})){
+      try{ await navigator.share({files:UA.fotos,text,title:"Unfallmeldung"}); return; }catch(e){ if(e.name==="AbortError") return; }
+    }
+    location.href="mailto:"+AGENTUR.email+"?subject="+encodeURIComponent("Unfallmeldung")+"&body="+encodeURIComponent(text+(UA.fotos.length?"\n\n(Fotos bitte an diese E-Mail anhängen)":""));
+    return;
+  }
   if(UA.fotos.length && navigator.canShare && navigator.canShare({files:UA.fotos})){
     try{ await navigator.share({files:UA.fotos,text}); return; }catch(e){ if(e.name==="AbortError") return; }
   }
@@ -774,7 +785,7 @@ const UA_SAY=[
   "Ganz ruhig, ich helfe Ihnen Schritt für Schritt. Zuerst: Warnblinker an und Warnweste anziehen. Sichern Sie die Unfallstelle mit dem Warndreieck. Gibt es Verletzte, rufen Sie sofort die 112. Wenn alles sicher ist, tippen Sie auf Weiter.",
   "Jetzt ermittle ich Ihren Standort, damit wir wissen, wo es passiert ist. Wenn das Handy fragt, tippen Sie auf Erlauben. Danach tippen Sie auf Weiter.",
   "Jetzt machen Sie bitte ein paar Fotos. Tippen Sie jeweils auf Foto. Zuerst einen Überblick der Unfallstelle, dann die Schäden an beiden Autos und das Kennzeichen des anderen Fahrzeugs. Dann tippen Sie auf Weiter.",
-  "Fast geschafft. Tragen Sie, wenn möglich, das Kennzeichen, den Namen und die Versicherung des anderen Fahrers ein, und wenn es Zeugen gibt, deren Namen und Telefonnummer. Erkennen Sie bitte keine Schuld an. Zum Schluss tippen Sie auf An die Agentur senden. Wir melden uns bei Ihnen."
+  "Fast geschafft. Tragen Sie, wenn möglich, das Kennzeichen, den Namen und die Versicherung des anderen Fahrers ein, und wenn es Zeugen gibt, deren Namen und Telefonnummer. Erkennen Sie bitte keine Schuld an. Zum Schluss setzen Sie das Häkchen und senden alles per WhatsApp oder E-Mail an uns. Oder rufen Sie uns einfach an. Wir melden uns bei Ihnen."
 ];
 let uaVoiceOn = "speechSynthesis" in window;
 if(!uaVoiceOn){ document.addEventListener("DOMContentLoaded",()=>{}); }
@@ -792,7 +803,7 @@ function uaToggleVoice(){
   else uaSpeak(uaStep);
 }
 let uaStep=0;
-$("uaCall").href="tel:"+AGENTUR.telefon.replace(/\s/g,"");
+$("uaCall").href=$("uaCall2").href="tel:"+AGENTUR.telefon.replace(/\s/g,"");
 if(!("speechSynthesis" in window)) $("uaVoice").style.display="none";
 const _uaGo=uaGo;
 uaGo=function(n){ uaStep=n; _uaGo(n); uaSpeak(n); };

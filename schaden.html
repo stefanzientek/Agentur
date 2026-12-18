@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d56">
+<title>Schaden melden – Versicherungsagentur Stefan Zientek</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<style>
+  :root{
+    --blau:#0f3d56; --blau2:#1b5e80; --akzent:#e8833a; --bg:#f3f5f7; --karte:#fff;
+    --text:#1d2730; --grau:#6b7a86; --linie:#dde3e8; --rot:#c0392b; --gruen:#1e8a5a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--text);font-size:16px;line-height:1.45;
+       padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  header{background:linear-gradient(135deg,var(--blau),var(--blau2));color:#fff;padding:22px 18px 26px}
+  header .klein{opacity:.8;font-size:13px;letter-spacing:.3px}
+  header h1{margin:4px 0 6px;font-size:26px}
+  header p{margin:0;opacity:.9;font-size:15px}
+  main{max-width:640px;margin:-14px auto 0;padding:0 12px}
+  .karte{background:var(--karte);border-radius:16px;padding:16px;margin-bottom:14px;
+         box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .karte h2{margin:0 0 4px;font-size:18px;display:flex;align-items:center;gap:8px}
+  .nr{background:var(--blau);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-flex;
+      align-items:center;justify-content:center;font-size:14px;flex:none}
+  .hinweis{color:var(--grau);font-size:14px;margin:0 0 12px}
+  .notfall{background:#fdecea;border:1px solid #f5c6c0;color:#7a1f15;border-radius:12px;padding:12px 14px;
+           font-size:14px;margin-bottom:14px}
+  .notfall b{color:var(--rot)}
+  .chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .chip{border:1.5px solid var(--linie);background:#fff;border-radius:12px;padding:12px 10px;font-size:15px;
+        text-align:left;cursor:pointer;display:flex;gap:8px;align-items:center;color:var(--text)}
+  .chip span{font-size:20px}
+  .chip.aktiv{border-color:var(--blau);background:#e8f1f6;font-weight:600}
+  label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+  input[type=text],input[type=tel],input[type=email],input[type=date],input[type=time],textarea{
+    width:100%;padding:12px;border:1.5px solid var(--linie);border-radius:10px;font-size:16px;
+    font-family:inherit;background:#fff;color:var(--text)}
+  textarea{min-height:110px;resize:vertical}
+  input:focus,textarea:focus{outline:none;border-color:var(--blau2)}
+  .zeile{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tipps{background:#fff7ef;border-left:4px solid var(--akzent);border-radius:8px;padding:10px 12px;
+         font-size:14px;margin-top:12px}
+  .tipps ul{margin:6px 0 0;padding-left:18px}
+  .tipps li{margin:3px 0}
+  .knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{border:none;border-radius:12px;padding:14px 12px;font-size:16px;font-weight:600;cursor:pointer;
+       display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit}
+  .btn-blau{background:var(--blau);color:#fff}
+  .btn-hell{background:#e8f1f6;color:var(--blau)}
+  .btn-orange{background:var(--akzent);color:#fff}
+  .btn-gruen{background:#25a366;color:#fff}
+  .btn-rand{background:#fff;color:var(--blau);border:1.5px solid var(--linie)}
+  .btn-voll{grid-column:1/-1}
+  .btn:disabled{opacity:.5}
+  input[type=file]{display:none}
+  .galerie{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+  .kachel{border:1px solid var(--linie);border-radius:12px;overflow:hidden;background:#fafbfc;position:relative}
+  .kachel .bild{aspect-ratio:4/3;background:#222;display:flex;align-items:center;justify-content:center}
+  .kachel img,.kachel video{width:100%;height:100%;object-fit:cover;display:block}
+  .kachel .badge{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;
+                 padding:2px 8px;border-radius:20px}
+  .kachel .weg{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.65);color:#fff;border:none;
+               border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer}
+  .kachel input{border:none;border-top:1px solid var(--linie);border-radius:0;font-size:14px;padding:9px}
+  .leer{color:var(--grau);font-size:14px;text-align:center;padding:18px;border:2px dashed var(--linie);
+        border-radius:12px;margin-top:14px}
+  .zaehler{font-size:14px;color:var(--grau);margin-top:10px}
+  .check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:15px}
+  .check input{width:20px;height:20px;margin-top:2px;flex:none}
+  .leiste{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linie);
+          padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:10}
+  .leiste .innen{max-width:640px;margin:0 auto}
+  .status{font-size:13px;color:var(--grau);text-align:center;margin-bottom:6px}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:20}
+  .overlay.offen{display:flex}
+  .sheet{background:#fff;width:100%;max-width:640px;margin:0 auto;border-radius:18px 18px 0 0;
+         padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+  .sheet h3{margin:0 0 6px}
+  .sheet .btn{width:100%;margin-top:10px}
+  .fehlt{color:var(--rot);font-size:14px;margin:6px 0 0}
+  .toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:#1d2730;color:#fff;
+         padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;z-index:30;
+         pointer-events:none;max-width:90%}
+  .toast.zeigen{opacity:1}
+  .lade{font-size:14px;color:var(--grau);margin-top:10px;display:none}
+  footer{text-align:center;color:var(--grau);font-size:13px;padding:10px 0 20px}
+  footer button{background:none;border:none;color:var(--rot);text-decoration:underline;font-size:13px;cursor:pointer}
+  #bericht{display:none}
+  @media print{
+    body{background:#fff;padding:0}
+    header,main,.leiste,.overlay,.toast,footer{display:none!important}
+    #bericht{display:block;font-size:12pt;color:#000;padding:0 6mm}
+    #bericht h1{font-size:18pt;margin:0 0 2mm}
+    #bericht table{border-collapse:collapse;width:100%;margin:4mm 0}
+    #bericht td{border:1px solid #bbb;padding:2mm 3mm;vertical-align:top}
+    #bericht td:first-child{width:35%;font-weight:bold;background:#f2f2f2}
+    #bericht .fotos{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+    #bericht figure{margin:0;break-inside:avoid}
+    #bericht img{width:100%;border:1px solid #ccc}
+    #bericht figcaption{font-size:10pt;margin-top:1mm}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="klein" id="agName">Versicherungsagentur</div>
+  <h1>Schaden melden</h1>
+  <p>Fotos und Videos machen, kurz beschreiben, absenden. Wir kümmern uns um den Rest.</p>
+</header>
+
+<main>
+  <div class="notfall">
+    <b>Notfall?</b> Bei Gefahr für Menschen zuerst <b>112</b> (Polizei: <b>110</b>) anrufen.
+    Weiteren Schaden verhindern (z.&nbsp;B. Wasser abdrehen), aber beschädigte Sachen <b>nicht wegwerfen</b>,
+    bevor sie fotografiert sind.
+  </div>
+
+  <!-- 1 Schadenart -->
+  <section class="karte">
+    <h2><span class="nr">1</span> Was ist passiert?</h2>
+    <p class="hinweis">Bitte die passende Schadenart antippen.</p>
+    <div class="chips" id="chips"></div>
+    <div class="tipps" id="tipps" style="display:none"></div>
+  </section>
+
+  <!-- 2 Fotos -->
+  <section class="karte">
+    <h2><span class="nr">2</span> Fotos &amp; Videos</h2>
+    <p class="hinweis">Erst ein Übersichtsbild vom ganzen Raum oder Fahrzeug, dann Nahaufnahmen vom Schaden und von der Ursache.
+      Ein kurzes Video (30–60 Sek.) mit Erklärung hilft oft sehr.</p>
+    <div class="knoepfe">
+      <button class="btn btn-blau" onclick="document.getElementById('inFoto').click()">📷 Foto</button>
+      <button class="btn btn-blau" onclick="document.getElementById('inVideo').click()">🎥 Video</button>
+      <button class="btn btn-hell btn-voll" onclick="document.getElementById('inGalerie').click()">🖼️ Aus Galerie wählen</button>
+    </div>
+    <input type="file" id="inFoto" accept="image/*" capture="environment">
+    <input type="file" id="inVideo" accept="video/*" capture="environment">
+    <input type="file" id="inGalerie" accept="image/*,video/*" multiple>
+    <div class="lade" id="lade">Bilder werden verarbeitet …</div>
+    <div class="galerie" id="galerie"></div>
+    <div class="leer" id="leer">Noch keine Fotos oder Videos.</div>
+    <div class="zaehler" id="zaehler"></div>
+  </section>
+
+  <!-- 3 Details -->
+  <section class="karte">
+    <h2><span class="nr">3</span> Wann und wo?</h2>
+    <div class="zeile">
+      <div><label for="datum">Datum</label><input type="date" id="datum"></div>
+      <div><label for="uhrzeit">Uhrzeit (ca.)</label><input type="time" id="uhrzeit"></div>
+    </div>
+    <label for="ort">Schadenort (Adresse)</label>
+    <input type="text" id="ort" placeholder="Straße, Ort" autocomplete="street-address">
+    <button class="btn btn-rand" style="width:100%;margin-top:8px" onclick="standort()">📍 Aktuellen Standort einfügen</button>
+    <label for="beschreibung">Was ist passiert?</label>
+    <textarea id="beschreibung" placeholder="Kurz in eigenen Worten: Was ist kaputt, wie ist es passiert, was haben Sie schon unternommen?"></textarea>
+    <div class="check"><input type="checkbox" id="polizei"><label for="polizei" style="margin:0;font-weight:400">Polizei wurde informiert</label></div>
+    <div id="azBox" style="display:none">
+      <label for="aktenzeichen">Aktenzeichen / Dienststelle</label>
+      <input type="text" id="aktenzeichen">
+    </div>
+  </section>
+
+  <!-- 4 Kontakt -->
+  <section class="karte">
+    <h2><span class="nr">4</span> Ihre Kontaktdaten</h2>
+    <label for="name">Name</label>
+    <input type="text" id="name" autocomplete="name">
+    <div class="zeile">
+      <div><label for="telefon">Telefon</label><input type="tel" id="telefon" autocomplete="tel"></div>
+      <div><label for="vsnr">Vers.-Nr. / Kennz.</label><input type="text" id="vsnr" placeholder="falls bekannt"></div>
+    </div>
+    <label for="email">E-Mail (optional)</label>
+    <input type="email" id="email" autocomplete="email">
+    <p class="hinweis" style="margin-top:10px">Ihre Angaben bleiben nur auf Ihrem Handy gespeichert, bis Sie die Meldung selbst absenden.</p>
+  </section>
+
+  <footer>
+    <div id="fussText"></div>
+    <button onclick="allesLoeschen()">Meldung zurücksetzen</button>
+  </footer>
+</main>
+
+<div class="leiste"><div class="innen">
+  <div class="status" id="status">Entwurf wird automatisch gespeichert</div>
+  <button class="btn btn-orange" style="width:100%" onclick="oeffneSenden()">Schaden an die Agentur senden ➜</button>
+</div></div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)schliessen()">
+  <div class="sheet">
+    <h3>Meldung absenden</h3>
+    <div id="pruefung"></div>
+    <button class="btn btn-gruen" id="btnTeilen" onclick="teilen()">📤 Mit Fotos &amp; Videos senden<br></button>
+    <p class="hinweis" style="margin:6px 2px 0">Öffnet WhatsApp, Mail o.&nbsp;Ä. – dort die Agentur als Empfänger wählen.</p>
+    <button class="btn btn-rand" onclick="nurText()">💬 Nur Text per WhatsApp</button>
+    <button class="btn btn-rand" onclick="perMail()">✉️ Text per E-Mail</button>
+    <button class="btn btn-rand" onclick="druck()">📄 Bericht als PDF speichern</button>
+    <button class="btn btn-rand" onclick="zip()">🗂️ Alles als ZIP speichern</button>
+    <button class="btn btn-hell" onclick="schliessen()">Zurück</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="bericht"></div>
+
+<script>
+/* ==== HIER ANPASSEN ===================================================== */
+const AGENTUR = {
+  name:     'Versicherungsagentur Stefan Zientek',
+  ort:      'Bad Driburg',
+  whatsapp: '491700000000',          // Büro-Handy, nur Ziffern mit 49 vorne, ohne +, ohne 0
+  telefon:  '05253 000000',          // Festnetz fürs Büro
+  email:    'info@example.de'        // Büro-Mail
+};
+/* ======================================================================== */
+
+const ARTEN = [
+  {id:'wasser', icon:'💧', name:'Wasserschaden', tipps:['Wasser abstellen (Haupthahn)','Ursache fotografieren: Leitung, Gerät, Leck','Feuchte Wände, Böden und Möbel aufnehmen','Nasse Sachen fotografieren, dann trocknen – nicht wegwerfen']},
+  {id:'sturm',  icon:'🌪️', name:'Sturm / Hagel', tipps:['Nicht aufs Dach steigen!','Schaden von unten bzw. vom Boden fotografieren','Umgestürzte Bäume, Ziegel, Dellen aufnehmen','Notabdeckung ist erlaubt – vorher fotografieren']},
+  {id:'feuer',  icon:'🔥', name:'Feuer / Rauch', tipps:['Zuerst 112, Raum erst betreten, wenn sicher','Brandstelle und Ruß in allen Räumen fotografieren','Verbrannte Gegenstände aufbewahren']},
+  {id:'einbruch',icon:'🔓',name:'Einbruch / Diebstahl', tipps:['Sofort Polizei (110) – Aktenzeichen notieren','Aufbruchspuren an Türen und Fenstern fotografieren','Liste der gestohlenen Sachen mit Kaufbelegen','Spuren nicht verwischen, bis die Polizei da war']},
+  {id:'glas',   icon:'🪟', name:'Glasbruch', tipps:['Bruchstelle nah und aus Entfernung','Größe der Scheibe (Maßband ins Bild)','Notverglasung ist erlaubt']},
+  {id:'kfz',    icon:'🚗', name:'Auto / Unfall', tipps:['Unfallstelle sichern, Warnweste, Warndreieck','Beide Kennzeichen und Fahrzeugpositionen fotografieren','Schäden an allen beteiligten Fahrzeugen','Namen, Anschrift, Versicherung des Unfallgegners notieren']},
+  {id:'haft',   icon:'🤝', name:'Haftpflicht', tipps:['Beschädigte Sache des anderen fotografieren','Name und Kontakt des Geschädigten notieren','Keine Zusage machen, dass Sie den Schaden bezahlen – das prüfen wir']},
+  {id:'sonst',  icon:'📋', name:'Sonstiges', tipps:['Übersicht und Details fotografieren','Kaufbelege oder Rechnungen abfotografieren']}
+];
+const FELDER = ['datum','uhrzeit','ort','beschreibung','aktenzeichen','name','telefon','vsnr','email'];
+const SPEICHER = 'schaden-entwurf-v1';
+
+let art = '';
+let medien = [];   // {id, typ:'foto'|'video', blob, name, zeit, notiz, url}
+let db = null;
+
+/* ---------- Hilfen ---------- */
+const $ = id => document.getElementById(id);
+function toast(t){ const e=$('toast'); e.textContent=t; e.classList.add('zeigen'); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove('zeigen'),2600); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function stempel(d){ return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function dateiStempel(d){ return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()); }
+function mb(b){ return (b/1048576).toFixed(1).replace('.',',')+' MB'; }
+function esc(s){ return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---------- Speicher (IndexedDB für Medien, localStorage für Text) ---------- */
+function dbOeffnen(){
+  return new Promise(res=>{
+    try{
+      const r = indexedDB.open('schadenApp',1);
+      r.onupgradeneeded = ()=> r.result.createObjectStore('medien',{keyPath:'id'});
+      r.onsuccess = ()=>{ db=r.result; res(); };
+      r.onerror = ()=> res();
+    }catch(e){ res(); }
+  });
+}
+function dbPut(m){ try{ if(!db)return; const {url,...rest}=m; db.transaction('medien','readwrite').objectStore('medien').put(rest);}catch(e){} }
+function dbDel(id){ try{ if(db) db.transaction('medien','readwrite').objectStore('medien').delete(id);}catch(e){} }
+function dbClear(){ try{ if(db) db.transaction('medien','readwrite').objectStore('medien').clear();}catch(e){} }
+function dbAlle(){
+  return new Promise(res=>{
+    try{
+      if(!db) return res([]);
+      const r = db.transaction('medien').objectStore('medien').getAll();
+      r.onsuccess=()=>res(r.result||[]); r.onerror=()=>res([]);
+    }catch(e){ res([]); }
+  });
+}
+function textSpeichern(){
+  const d = {art, polizei:$('polizei').checked};
+  FELDER.forEach(f=> d[f]=$(f).value);
+  try{ localStorage.setItem(SPEICHER, JSON.stringify(d)); $('status').textContent='Entwurf gespeichert · '+stempel(new Date()).slice(-5)+' Uhr'; }catch(e){}
+}
+function textLaden(){
+  try{
+    const d = JSON.parse(localStorage.getItem(SPEICHER)||'null');
+    if(!d) return false;
+    FELDER.forEach(f=>{ if(d[f]!=null) $(f).value=d[f]; });
+    $('polizei').checked=!!d.polizei;
+    if(d.art) waehleArt(d.art,true);
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------- Schadenart ---------- */
+function chipsBauen(){
+  $('chips').innerHTML = ARTEN.map(a=>`<button class="chip" data-id="${a.id}" onclick="waehleArt('${a.id}')"><span>${a.icon}</span>${a.name}</button>`).join('');
+}
+function waehleArt(id, still){
+  art=id;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('aktiv',c.dataset.id===id));
+  const a=ARTEN.find(x=>x.id===id);
+  $('tipps').style.display='block';
+  $('tipps').innerHTML='<b>Darauf achten:</b><ul>'+a.tipps.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
+  if(id==='einbruch' && !$('polizei').checked){ /* Hinweis bleibt in Tipps */ }
+  if(!still) textSpeichern();
+}
+
+/* ---------- Fotos & Videos ---------- */
+async function bildVerarbeiten(file){
+  let quelle, w, h;
+  try{
+    quelle = await createImageBitmap(file,{imageOrientation:'from-image'});
+    w=quelle.width; h=quelle.height;
+  }catch(e){
+    quelle = await new Promise((ok,err)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=err; i.src=URL.createObjectURL(file); });
+    w=quelle.naturalWidth; h=quelle.naturalHeight;
+  }
+  const max=2048, f=Math.min(1,max/Math.max(w,h));
+  const cw=Math.round(w*f), ch=Math.round(h*f);
+  const c=document.createElement('canvas'); c.width=cw; c.height=ch;
+  const g=c.getContext('2d');
+  g.drawImage(quelle,0,0,cw,ch);
+  // Zeitstempel einbrennen
+  const zeit = new Date(file.lastModified||Date.now());
+  const text = stempel(zeit)+' · Schadendokumentation';
+  const fs = Math.max(16,Math.round(cw/38));
+  g.font = '600 '+fs+'px sans-serif';
+  const tw = g.measureText(text).width;
+  g.fillStyle='rgba(0,0,0,.55)';
+  g.fillRect(0,ch-fs*1.9,Math.min(cw,tw+fs*1.4),fs*1.9);
+  g.fillStyle='#fff';
+  g.fillText(text,fs*0.7,ch-fs*0.6);
+  const blob = await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
+  return {blob, zeit};
+}
+
+async function dateienRein(files){
+  if(!files || !files.length) return;
+  $('lade').style.display='block';
+  for(const file of files){
+    try{
+      const istVideo = file.type.startsWith('video');
+      let blob=file, zeit=new Date(file.lastModified||Date.now());
+      if(!istVideo){ const r=await bildVerarbeiten(file); blob=r.blob; zeit=r.zeit; }
+      const n = medien.length+1;
+      const endung = istVideo ? ((file.name.split('.').pop()||'mp4').toLowerCase()) : 'jpg';
+      const m = {
+        id: Date.now()+'_'+Math.random().toString(36).slice(2,7),
+        typ: istVideo?'video':'foto',
+        blob, zeit: zeit.getTime(), notiz:'',
+        name: 'Schaden_'+pad(n)+'_'+dateiStempel(zeit)+'.'+endung
+      };
+      medien.push(m); dbPut(m);
+    }catch(e){ toast('Eine Datei konnte nicht gelesen werden.'); }
+  }
+  $('lade').style.display='none';
+  galerieZeigen();
+}
+['inFoto','inVideo','inGalerie'].forEach(id=>{
+  $(id).addEventListener('change',e=>{ dateienRein([...e.target.files]); e.target.value=''; });
+});
+
+function galerieZeigen(){
+  medien.forEach(m=>{ if(!m.url) m.url=URL.createObjectURL(m.blob); });
+  $('galerie').innerHTML = medien.map((m,i)=>`
+    <div class="kachel">
+      <div class="bild">${m.typ==='video'
+        ? `<video src="${m.url}" muted playsinline preload="metadata" controls></video>`
+        : `<img src="${m.url}" alt="Foto ${i+1}">`}</div>
+      <span class="badge">${m.typ==='video'?'🎥':'📷'} ${i+1}</span>
+      <button class="weg" onclick="entfernen('${m.id}')" aria-label="Entfernen">✕</button>
+      <input type="text" placeholder="Was ist zu sehen?" value="${esc(m.notiz)}" oninput="notiz('${m.id}',this.value)">
+    </div>`).join('');
+  $('leer').style.display = medien.length?'none':'block';
+  const f=medien.filter(m=>m.typ==='foto').length, v=medien.length-f;
+  const gr=medien.reduce((s,m)=>s+m.blob.size,0);
+  $('zaehler').textContent = medien.length ? `${f} Foto(s), ${v} Video(s) · zusammen ${mb(gr)}` : '';
+}
+function entfernen(id){
+  const m=medien.find(x=>x.id===id); if(m&&m.url) URL.revokeObjectURL(m.url);
+  medien=medien.filter(x=>x.id!==id); dbDel(id); galerieZeigen();
+}
+function notiz(id,v){ const m=medien.find(x=>x.id===id); if(m){ m.notiz=v; dbPut(m);} }
+
+/* ---------- Standort ---------- */
+function standort(){
+  if(!navigator.geolocation){ toast('Standort nicht verfügbar'); return; }
+  toast('Standort wird ermittelt …');
+  navigator.geolocation.getCurrentPosition(p=>{
+    const t = 'GPS '+p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5);
+    $('ort').value = $('ort').value ? $('ort').value+' ('+t+')' : t;
+    textSpeichern(); toast('Standort eingefügt');
+  },()=>toast('Standort nicht freigegeben'),{enableHighAccuracy:true,timeout:10000});
+}
+
+/* ---------- Meldungstext ---------- */
+function meldungstext(){
+  const a = ARTEN.find(x=>x.id===art);
+  const d = $('datum').value ? $('datum').value.split('-').reverse().join('.') : '–';
+  const z = [];
+  z.push('SCHADENMELDUNG');
+  z.push('Schadenart: '+(a?a.name:'–'));
+  z.push('Datum: '+d+($('uhrzeit').value?', ca. '+$('uhrzeit').value+' Uhr':''));
+  z.push('Ort: '+($('ort').value||'–'));
+  z.push('');
+  z.push('Was ist passiert:');
+  z.push($('beschreibung').value||'–');
+  z.push('');
+  if($('polizei').checked) z.push('Polizei informiert: ja'+($('aktenzeichen').value?' (Az. '+$('aktenzeichen').value+')':''));
+  z.push('Name: '+($('name').value||'–'));
+  z.push('Telefon: '+($('telefon').value||'–'));
+  if($('email').value) z.push('E-Mail: '+$('email').value);
+  if($('vsnr').value) z.push('Vers.-Nr./Kennzeichen: '+$('vsnr').value);
+  if(medien.length){
+    const f=medien.filter(m=>m.typ==='foto').length;
+    z.push('');
+    z.push('Anhänge: '+f+' Foto(s), '+(medien.length-f)+' Video(s)');
+    medien.forEach((m,i)=>{ if(m.notiz) z.push((i+1)+'. '+m.notiz); });
+  }
+  z.push('');
+  z.push('Erstellt am '+stempel(new Date())+' mit der Schaden-App');
+  return z.join('\n');
+}
+
+/* ---------- Senden ---------- */
+function oeffneSenden(){
+  textSpeichern();
+  const fehlt=[];
+  if(!art) fehlt.push('Schadenart');
+  if(!$('name').value.trim()) fehlt.push('Name');
+  if(!$('telefon').value.trim()) fehlt.push('Telefonnummer');
+  if(!$('beschreibung').value.trim()) fehlt.push('kurze Beschreibung');
+  if(!medien.length) fehlt.push('mindestens ein Foto');
+  $('pruefung').innerHTML = fehlt.length
+    ? '<p class="fehlt">Noch offen: '+fehlt.join(', ')+'. Sie können trotzdem senden.</p>'
+    : '<p class="hinweis" style="color:var(--gruen)">✓ Alles Wichtige ist ausgefüllt.</p>';
+  $('overlay').classList.add('offen');
+}
+function schliessen(){ $('overlay').classList.remove('offen'); }
+
+function alsDateien(){
+  return medien.map(m=> new File([m.blob], m.name, {type: m.blob.type || (m.typ==='video'?'video/mp4':'image/jpeg')}));
+}
+async function teilen(){
+  const text = meldungstext();
+  const files = alsDateien();
+  try{
+    if(files.length && navigator.canShare && navigator.canShare({files})){
+      await navigator.share({files, title:'Schadenmeldung', text});
+      gesendet();
+    } else if(navigator.share && !files.length){
+      await navigator.share({title:'Schadenmeldung', text});
+      gesendet();
+    } else {
+      toast('Teilen mit Anhängen geht hier nicht – bitte „Als ZIP speichern“ nutzen.');
+    }
+  }catch(e){
+    if(e && e.name==='AbortError') return;
+    // Zu viele/große Dateien? Erst nur Fotos probieren
+    const fotos = files.filter(f=>f.type.startsWith('image'));
+    if(fotos.length && fotos.length<files.length){
+      try{ await navigator.share({files:fotos, title:'Schadenmeldung', text}); toast('Fotos gesendet – Videos bitte einzeln nachschicken.'); return; }catch(_){}
+    }
+    toast('Senden hat nicht geklappt. Bitte ZIP speichern oder Videos einzeln schicken.');
+  }
+}
+function gesendet(){
+  toast('Danke! Wir melden uns schnellstmöglich.');
+}
+function nurText(){
+  window.open('https://wa.me/'+AGENTUR.whatsapp+'?text='+encodeURIComponent(meldungstext()),'_blank');
+}
+function perMail(){
+  const a=ARTEN.find(x=>x.id===art);
+  location.href='mailto:'+AGENTUR.email+'?subject='+encodeURIComponent('Schadenmeldung'+(a?' – '+a.name:'')+($('name').value?' – '+$('name').value:''))
+    +'&body='+encodeURIComponent(meldungstext()+'\n\n(Fotos bitte im Anhang hinzufügen)');
+}
+function druck(){
+  const a=ARTEN.find(x=>x.id===art);
+  const reihen = [
+    ['Schadenart', a?a.name:'–'],
+    ['Datum / Uhrzeit', ($('datum').value?$('datum').value.split('-').reverse().join('.'):'–')+($('uhrzeit').value?', '+$('uhrzeit').value+' Uhr':'')],
+    ['Schadenort', $('ort').value||'–'],
+    ['Beschreibung', $('beschreibung').value||'–'],
+    ['Polizei', $('polizei').checked?('ja '+($('aktenzeichen').value?'(Az. '+$('aktenzeichen').value+')':'')):'nein'],
+    ['Name', $('name').value||'–'],
+    ['Telefon', $('telefon').value||'–'],
+    ['E-Mail', $('email').value||'–'],
+    ['Vers.-Nr. / Kennzeichen', $('vsnr').value||'–']
+  ];
+  const fotos = medien.filter(m=>m.typ==='foto');
+  const videos = medien.filter(m=>m.typ==='video');
+  $('bericht').innerHTML = `
+    <h1>Schadenmeldung</h1>
+    <div>${esc(AGENTUR.name)}, ${esc(AGENTUR.ort)} · erstellt am ${stempel(new Date())}</div>
+    <table>${reihen.map(r=>`<tr><td>${esc(r[0])}</td><td style="white-space:pre-wrap">${esc(r[1])}</td></tr>`).join('')}</table>
+    ${fotos.length?`<h2>Fotos (${fotos.length})</h2><div class="fotos">${fotos.map(m=>`<figure><img src="${m.url}"><figcaption>${medien.indexOf(m)+1}. ${esc(m.notiz||m.name)}</figcaption></figure>`).join('')}</div>`:''}
+    ${videos.length?`<h2>Videos (${videos.length})</h2><ul>${videos.map(m=>`<li>${esc(m.name)}${m.notiz?' – '+esc(m.notiz):''}</li>`).join('')}</ul><p>Videos werden separat übermittelt.</p>`:''}`;
+  schliessen();
+  setTimeout(()=>window.print(),400);
+}
+async function zip(){
+  if(typeof JSZip==='undefined'){ toast('ZIP gerade nicht verfügbar (Internet?)'); return; }
+  toast('ZIP wird erstellt …');
+  const z=new JSZip();
+  z.file('Schadenmeldung.txt', meldungstext());
+  medien.forEach(m=>z.file(m.name,m.blob));
+  const blob = await z.generateAsync({type:'blob'});
+  const name = 'Schadenmeldung_'+dateiStempel(new Date())+'.zip';
+  const f = new File([blob],name,{type:'application/zip'});
+  try{
+    if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:'Schadenmeldung'}); return; }
+  }catch(e){ if(e && e.name==='AbortError') return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- Zurücksetzen ---------- */
+function allesLoeschen(){
+  if(!confirm('Meldung mit allen Fotos und Videos von diesem Handy löschen?')) return;
+  medien.forEach(m=>m.url&&URL.revokeObjectURL(m.url));
+  medien=[]; art=''; dbClear();
+  try{ localStorage.removeItem(SPEICHER); }catch(e){}
+  FELDER.forEach(f=>$(f).value='');
+  $('polizei').checked=false; $('azBox').style.display='none';
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('aktiv'));
+  $('tipps').style.display='none';
+  heuteSetzen(); galerieZeigen(); toast('Zurückgesetzt');
+}
+function heuteSetzen(){
+  const n=new Date();
+  if(!$('datum').value) $('datum').value = n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());
+}
+
+/* ---------- Start ---------- */
+(async function(){
+  $('agName').textContent = AGENTUR.name+' · '+AGENTUR.ort;
+  $('fussText').innerHTML = esc(AGENTUR.name)+'<br>Tel. '+esc(AGENTUR.telefon);
+  chipsBauen();
+  textLaden();
+  heuteSetzen();
+  $('azBox').style.display = $('polizei').checked?'block':'none';
+  $('polizei').addEventListener('change',()=>{ $('azBox').style.display=$('polizei').checked?'block':'none'; textSpeichern(); });
+  FELDER.forEach(f=> $(f).addEventListener('input',textSpeichern));
+  await dbOeffnen();
+  medien = (await dbAlle()).sort((a,b)=>a.id<b.id?-1:1);
+  galerieZeigen();
+})();
+</script>
+</body>
+</html>
